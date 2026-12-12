@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python-Skilltree</title>
+<meta name="claude:search" content="Skilltree im Rollenspiel-Stil für Python-Grundlagen: runde Runen-Medaillons mit Code-Zeichen, verbunden durch leuchtende Pfade, von Variablen bis zu Klassen und Vererbung, überwölbt von einer Kuppel aus passiven Skills wie Zerlegen, Abstraktion und Debuggen mit Rängen I bis III, die sich von beiden Seiten füllt. Man erlernt Fähigkeiten per Klick, sammelt Erfahrungspunkte, steigt im Rang auf und schaltet neue Knoten frei, wenn die Voraussetzungen erfüllt sind. Dunkler Nachthimmel mit Gold und Arkan-Türkis, ähnlich einem Talentbaum aus einem Computerspiel. Zu jedem Knoten gibt es Verständnisfragen mit Musterantwort, zu jedem passiven Skill Selbstprüfungsfragen mit Hinweis, dazu schwebende Karteikarten für eigene Antworten und einen Prüfmodus.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@400;700;800&family=JetBrains+Mono:wght@700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0e0c1b;--stone:#1a1730;--stone2:#232041;--line:#37325e;--ink:#f1ead8;--mute:#a9a3c4;--gold:#f0c35a;--goldD:#8a6a24;--arc:#5ce1e6;--red:#ff6b6b;--vio:#b48cff;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:17px/1.5 "Alegreya Sans","Segoe UI",system-ui,sans-serif;overflow-x:clip;
+background:radial-gradient(1px 1px at 12% 18%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 78% 9%,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 42% 30%,#fff5 50%,transparent 51%),radial-gradient(1px 1px at 88% 44%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 25% 62%,#fff4 50%,transparent 51%),radial-gradient(1.5px 1.5px at 63% 76%,#fff5 50%,transparent 51%),radial-gradient(ellipse at 50% -10%,#2b2160 0%,var(--bg) 60%) fixed,var(--bg)}
+h1,h2,h3,h4{font-family:Cinzel,Georgia,serif;font-weight:800;margin:0;line-height:1.1}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--arc);outline-offset:3px}
+.wrap{max-width:1300px;margin:0 auto;padding:0 max(16px,3vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.sheet{padding-block:28px 18px}
+.sheet .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px 26px;align-items:center}
+.crest{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#3a2f78,#17132f);border:3px solid var(--gold);box-shadow:0 0 24px #f0c35a55;font:800 30px/1 Cinzel,serif;color:var(--gold)}
+.crest small{display:block;font-size:11px;letter-spacing:.04em;color:var(--mute);text-align:center;margin-top:2px;font-family:"Alegreya Sans",sans-serif;font-weight:700}
+.sheet h1{font-size:clamp(32px,5vw,50px);color:var(--gold);text-shadow:0 2px 18px #f0c35a44}
+.sheet p{margin:4px 0 0;color:var(--mute)}
+.xp{margin-top:12px;display:flex;align-items:center;gap:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.xp .tr{flex:1;height:14px;border-radius:99px;background:#0b0a16;border:1px solid var(--line);overflow:hidden}
+.xp .tr span{display:block;height:100%;background:linear-gradient(90deg,var(--goldD),var(--gold));box-shadow:0 0 12px var(--gold);transition:width .5s}
+.stats{display:grid;grid-template-columns:repeat(2,auto);gap:4px 14px;font-size:15px;color:var(--mute);text-align:right}
+.stats b{color:var(--ink);font-size:20px;font-family:Cinzel,serif}
+@media(max-width:700px){.sheet .wrap{grid-template-columns:auto minmax(0,1fr)}.stats{grid-column:1/-1;text-align:left;grid-template-columns:repeat(6,auto);justify-content:start}}
+</style>
+<header class="sheet"><div class="wrap">
+  <div class="crest"><div><span id="lvl">1</span><small>LEVEL</small></div></div>
+  <div>
+    <h1>Python-Skilltree</h1>
+    <p>Rang: <b id="rank" style="color:var(--ink)">Samenkorn</b> · Erlerne Fähigkeiten, sammle Erfahrung und schalte den Weg bis zur Krone frei. Darüber wächst die Kuppel der passiven Skills.</p>
+    <div class="xp"><span id="xpTxt">0 XP</span><span class="tr"><span id="xpBar"></span></span><span id="xpNext" style="color:var(--mute);font-weight:700">nächstes Level: 150 XP</span></div>
+  </div>
+  <div class="stats"><span>Fähigkeiten</span><b id="stDone">0</b><span>Meilensteine</span><b id="stMs">0</b><span>Kuppel</span><b id="stP">0</b><button type="button" class="revbtn">Karteikarten prüfen</button></div>
+</div></header>
+
+<style>
+.realm{padding-block:6px 40px}
+.realm .wrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+@media(max-width:980px){.realm .wrap{grid-template-columns:1fr}}
+.board{position:relative;border-radius:22px;padding:28px 10px 26px;background:linear-gradient(180deg,#191536cc,#0f0d21ee);border:1px solid var(--line);box-shadow:inset 0 0 60px #000a}
+.board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tier{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;margin-bottom:30px}
+.tier:last-of-type{margin-bottom:0}
+.tier-name{position:absolute;left:12px;top:-20px;font:700 12px/1 "Alegreya Sans",sans-serif;color:#6f6a93;letter-spacing:.04em}
+.nd{position:relative;z-index:1;width:118px;background:none;border:0;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 2px;text-align:center}
+.md{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:700 14px/1 var(--mono);background:radial-gradient(circle at 35% 30%,#2a2550,#12102a);border:2px solid #3b3664;color:#6f6a93;transition:box-shadow .3s,border-color .3s}
+.nd .nm{font-size:14px;line-height:1.2;font-weight:700;background:#120f26e6;border-radius:6px;padding:1px 5px}
+.nd .xpv{font-size:12px;color:#6f6a93}
+.nd.av .md{border-color:var(--arc);color:var(--arc);box-shadow:0 0 14px #5ce1e677;animation:pulse 2.4s ease-in-out infinite}
+.nd.av .nm{color:var(--ink)}
+.nd.done .md{border-color:var(--gold);color:#241a05;background:radial-gradient(circle at 35% 30%,#ffe7a3,#c8962e);box-shadow:0 0 18px #f0c35a99}
+.nd.done .nm{color:var(--gold)}
+.nd.ms .md{width:76px;height:76px;border-radius:18px;transform:rotate(45deg)}
+.nd.ms .md span{transform:rotate(-45deg)}
+.nd.sel .md{outline:3px solid var(--ink);outline-offset:4px}
+.nd.need .md{border-color:var(--red);box-shadow:0 0 16px #ff6b6b88;color:var(--red)}
+.nd:hover .md{filter:brightness(1.25)}
+.nd.pop .md{animation:pop .6s ease-out}
+@keyframes pulse{50%{box-shadow:0 0 24px #5ce1e6aa}}
+@keyframes vpulse{50%{box-shadow:0 0 22px #b48cffcc}}
+.board{padding:130px 100px 30px}
+.board.narrow{padding:370px 8px 26px}
+#dome{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.pl{position:absolute;inset:0;pointer-events:none}
+.pn{position:absolute;pointer-events:auto;width:110px;margin-left:-55px;background:none;border:0;padding:0;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.pn .md{width:56px;height:56px;border-radius:16px;transform:rotate(45deg);border-color:#4a3d78;background:radial-gradient(circle at 35% 30%,#2e2458,#140f2c);color:#7d70a8;font-size:13px}
+.pn .md span{transform:rotate(-45deg)}
+.pn .nm{font-size:13.5px;line-height:1.15;font-weight:700;background:#120f26e6;border-radius:6px;padding:1px 5px}
+.pn .pips{display:flex;gap:4px}
+.pn .pips i{width:9px;height:9px;border-radius:50%;border:1.5px solid #5d4f94;display:block}
+.pn .pips i.on{background:var(--vio);border-color:var(--vio);box-shadow:0 0 6px var(--vio)}
+.pn.av .md{border-color:var(--vio);color:var(--vio);animation:vpulse 2.4s ease-in-out infinite}
+.pn.av .nm{color:var(--ink)}
+.pn.r1 .md,.pn.r2 .md{border-color:var(--vio);color:#e9dcff;background:radial-gradient(circle at 35% 30%,#6b4fc0,#2a1d5c)}
+.pn.r3 .md{border-color:var(--gold);color:#241a05;background:radial-gradient(circle at 35% 30%,#e7d4ff,#9a72f0);box-shadow:0 0 18px #b48cffaa}
+.pn.r1 .nm,.pn.r2 .nm,.pn.r3 .nm{color:#d9c8ff}
+.pn.key .md{width:66px;height:66px}
+.pn.sel .md{outline:3px solid var(--ink);outline-offset:4px}
+.pn:hover .md{filter:brightness(1.25)}
+.board.narrow .pn{width:56px;margin-left:-28px}
+.board.narrow .pn .nm{display:none}
+.board.narrow .pn .md{width:44px;height:44px;font-size:11.5px}
+.board.narrow .pn.key .md{width:50px;height:50px}
+.dome-lbl{position:absolute;font:700 12px/1 "Alegreya Sans",sans-serif;color:#8d7fc4;letter-spacing:.06em;pointer-events:none}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+.nd.ms.pop .md{animation:none}
+@media(max-width:560px){.nd{width:96px}.md{width:54px;height:54px;font-size:12px}.nd.ms .md{width:62px;height:62px}}
+</style>
+<main class="realm"><div class="wrap">
+  <div class="board" id="board"><svg id="dome" aria-hidden="true"></svg><svg id="paths" aria-hidden="true"></svg><div class="pl" id="pl"></div></div>
+
+<style>
+.log{position:sticky;top:14px;background:linear-gradient(180deg,var(--stone2),var(--stone));border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:16px;padding:18px;box-shadow:0 14px 40px #0008}
+.log h2{font-size:15px;color:var(--mute);letter-spacing:.06em;margin-bottom:12px}
+.log h3{font-size:22px;color:var(--gold);margin:4px 0 6px}
+.log .gl{display:inline-grid;place-items:center;min-width:52px;height:52px;padding:0 10px;border-radius:12px;background:#0d0b1e;border:1px solid var(--line);font:700 16px/1 var(--mono);color:var(--arc)}
+.log p{margin:0 0 8px}
+.log .k{color:var(--mute);font-size:15px;margin:10px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:14px;border-radius:99px;padding:3px 10px;border:1px solid var(--line);color:var(--mute)}
+.chips .ok{border-color:var(--gold);color:var(--gold)}
+.chips .no{border-color:var(--red);color:var(--red)}
+.act{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+.act button{flex:1;border-radius:12px;padding:12px 16px;min-height:48px;font:800 16px/1 Cinzel,serif;border:2px solid var(--gold);background:linear-gradient(180deg,#ffd77a,#c8962e);color:#241a05}
+.act button.off{background:transparent;color:var(--mute);border-color:var(--line)}
+.act button:disabled{background:#14122a;color:#6f6a93;border-color:#3b3664;cursor:not-allowed}
+.msg{margin-top:12px;padding:10px 12px;border-radius:10px;background:#0d0b1e;border:1px solid var(--line);font-size:15px}
+.msg.win{border-color:var(--gold);color:var(--gold);box-shadow:0 0 18px #f0c35a44}
+.reset{margin-top:14px;width:100%;background:transparent;border:1px solid var(--line);color:var(--mute);border-radius:10px;padding:9px;min-height:44px;font-size:15px}
+.legend{display:grid;gap:6px;margin-top:14px;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-2px;border:2px solid}
+.note{font-size:13px;color:#6f6a93;margin:10px 0 0}
+.revbtn{width:100%;margin-top:10px;border-radius:12px;padding:11px 14px;min-height:46px;font:800 15px/1 Cinzel,serif;border:2px solid var(--vio);background:linear-gradient(180deg,#d7c2ff,#8a66e8);color:#160d33}
+.sheet .revbtn{width:auto;margin:10px 0 0;grid-column:1/-1}
+.ov{position:fixed;inset:0;z-index:50;background:#07051099;backdrop-filter:blur(3px);display:grid;place-items:center;padding:16px}
+.ov[hidden]{display:none}
+.card{position:relative;width:min(560px,100%);max-height:calc(100vh - 32px);overflow-y:auto;background:linear-gradient(180deg,#2a2150,#17122f);border:1px solid #5d4f94;border-top:4px solid var(--vio);border-radius:18px;padding:22px 22px 18px;box-shadow:0 30px 80px #000c,0 0 40px #b48cff33}
+.card h3{font-size:22px;color:#f1e8ff;margin:4px 34px 12px 0;line-height:1.25}
+.card .ck{margin:0;color:#a99bd6;font-size:14px}
+.card .cl{display:block;margin:12px 0 6px;color:#a99bd6;font-size:14px;font-weight:700}
+.card textarea{width:100%;font:16px/1.45 "Alegreya Sans",sans-serif;color:var(--ink);background:#0f0b22;border:1px solid #4a3d78;border-radius:10px;padding:10px 12px;resize:vertical}
+.card textarea:focus{outline:2px solid var(--vio);border-color:var(--vio)}
+.card .ch summary{cursor:pointer;color:var(--vio);font-weight:700;min-height:32px;display:flex;align-items:center}
+.card .ch p,.card .hn{margin:6px 0 0;padding:10px 12px;border-radius:10px;background:#1d1640;border-left:3px solid var(--vio);color:#e3d8ff}
+.card .mine{white-space:pre-wrap;padding:10px 12px;border-radius:10px;background:#0f0b22;border:1px solid var(--gold);color:var(--ink)}
+.card .cs{margin:10px 0 0;color:#a99bd6;font-size:14px}
+.cbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.cb{flex:1;min-height:46px;border-radius:12px;border:1px solid #5d4f94;background:transparent;color:var(--ink);font:800 15px/1 Cinzel,serif;padding:8px 12px}
+.cb:disabled{opacity:.4;cursor:not-allowed}
+.cb-main{background:linear-gradient(180deg,#d7c2ff,#8a66e8);color:#160d33;border-color:var(--vio)}
+.cx{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid #5d4f94;background:#1a1438;color:var(--ink);font-size:22px;line-height:1}
+.pick{display:block;width:100%;text-align:left;margin-top:8px;padding:12px 14px;border-radius:12px;border:1px solid #5d4f94;background:#1a1438;color:var(--ink);min-height:56px}
+.pick b{display:block;font:800 16px/1.2 Cinzel,serif;color:#e9dcff}
+.pick span{display:block;font-size:14.5px;color:#a99bd6;margin-top:3px}
+.pick:hover:not(:disabled){border-color:var(--vio)}
+.pick:disabled{opacity:.45;cursor:not-allowed}
+.aqbox{border-color:#2f5a6e;background:#0f1a2a}
+.aqopen{display:block;width:100%;text-align:left;margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid #2f6a7e;background:linear-gradient(180deg,#14304a,#0f1a2a);color:var(--ink);min-height:56px}
+.aqopen b{display:block;font:800 16px/1.2 Cinzel,serif;color:var(--arc)}
+.aqopen span{display:block;font-size:14.5px;color:var(--mute);margin-top:3px}
+.aqopen:hover{border-color:var(--arc);box-shadow:0 0 14px #5ce1e644}
+.ov.ovl{z-index:40;background:#07051080;backdrop-filter:blur(6px)}
+.layer{position:relative;width:min(640px,100%);max-height:calc(100vh - 32px);overflow-y:auto;background:linear-gradient(180deg,#14283c,#0d1626);border:1px solid #2f6a7e;border-top:4px solid var(--arc);border-radius:18px;padding:20px 20px 18px;box-shadow:0 30px 80px #000c,0 0 40px #5ce1e622}
+.layer .lh{display:flex;gap:14px;align-items:center;margin:0 44px 6px 0}
+.layer .lh .gl{flex:none}
+.layer h3{font-size:22px;color:#e6fbfc;margin:2px 0 0}
+.layer .ck{margin:0;color:var(--arc);font-size:14px;font-weight:700}
+.layer .aqbox{border:0;background:none;padding:0;margin-top:6px}
+.layer .q{font-size:16px}
+.ov{z-index:50}
+.aqbox .ib{border-color:#2f6a7e;background:#11253a;color:var(--arc)}
+.aqbox .ib.on{background:#2f6a7e;color:#fff}
+.aqbox .hint{margin-left:0;border-left-color:var(--arc);background:#122436;color:#dff6f8}
+.aqbox .qh{color:var(--arc)}
+.qt{font-size:15px}
+.aqrev{width:100%;margin-top:10px;border-color:#2f6a7e}
+code{font-family:var(--mono);font-size:.88em;background:#0008;border-radius:4px;padding:0 4px;color:#ffe3a3}
+.prog{height:6px;border-radius:99px;background:#0f0b22;overflow:hidden;margin:10px 0 4px}
+.prog span{display:block;height:100%;background:var(--vio)}
+.qbox{margin:10px 0 4px;padding:12px;border-radius:12px;background:#120e2a;border:1px solid #4a3d78}
+.qh{margin:0 0 6px;color:#d9c8ff;font-size:15px}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:start;padding:7px 0;border-top:1px solid #2a2350;font-size:15px;line-height:1.35}
+.qh+.q{border-top:0}
+.q label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.qb{display:flex;gap:4px}
+.ib{width:32px;height:32px;border-radius:8px;border:1px solid #4a3d78;background:#1a1438;color:#b9a6ee;font:700 14px/1 var(--mono);display:grid;place-items:center}
+.ib.on{background:#4a3d78;color:#fff}
+.ib.has{border-color:var(--gold);color:var(--gold)}
+.hint{grid-column:1/-1;margin:2px 0 0 32px;padding:8px 10px;border-radius:8px;background:#1d1640;border-left:3px solid var(--vio);color:#e3d8ff;font-size:14.5px}
+.q input{appearance:none;flex:none;width:22px;height:22px;margin:1px 0 0;border:2px solid var(--vio);border-radius:6px;display:grid;place-content:center;cursor:pointer}
+.q input::after{content:"";width:10px;height:6px;border:solid #160d33;border-width:0 0 3px 3px;transform:rotate(-45deg) translate(1px,-1px);opacity:0}
+.q input:checked{background:var(--vio)}
+.q input:checked::after{opacity:1}
+.q input:checked+span{color:#d9c8ff}
+.q input:focus-visible{outline:3px solid var(--arc);outline-offset:2px}
+</style>
+  <aside class="log" aria-live="polite">
+    <h2>Quest-Log</h2>
+    <div id="log"></div>
+    <div class="legend">
+      <span><i style="border-color:var(--gold);background:var(--gold)"></i>erlernt</span>
+      <span><i style="border-color:var(--arc)"></i>freigeschaltet, bereit zum Lernen</span>
+      <span><i style="border-color:#3b3664"></i>versiegelt</span>
+      <span><i style="border-color:var(--gold);border-radius:4px;transform:rotate(45deg)"></i>Meilenstein (Stufe im Weihnachtsbaum)</span>
+      <span><i style="border-color:var(--vio);border-radius:4px;transform:rotate(45deg);background:#6b4fc0"></i>Passiver Skill in der Kuppel, Ränge I bis III</span>
+    </div>
+    <button type="button" class="revbtn">Karteikarten prüfen</button>
+    <button class="reset" id="reset" type="button">Alles vergessen</button>
+    <p class="note">Dein Fortschritt und deine Karteikarten werden nur in diesem Browser gespeichert.</p>
+  </aside>
+</div></main>
+
+<div class="ov ovl" id="ovL" hidden><div class="layer" id="layer" role="dialog" aria-modal="true" aria-labelledby="layerT"></div></div>
+<div class="ov" id="ov" hidden><div class="card" id="card" role="dialog" aria-modal="true" aria-labelledby="cardT"></div></div>
+
+<script>
+{
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const fx = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+// Ebenen von oben (Krone) nach unten (Wurzel): [id, Name, Rune, Beschreibung, Voraussetzungen, Fundort, Meilenstein]
+const T = [
+  ["Krone", [["m3p", "Stufe 3+: Erweiterte Klasse", "★3+", "Validierung, Vererbung und __repr__ in einer Klasse zusammenbringen.", ["m3", "raise", "inh", "repr", "konst"], "Weihnachtsbaum Stufe 3+", 1]]],
+  ["Meisterschaft", [["repr", "__repr__", "repr", "Eine Beschreibung für Entwickler, z. B. wenn du eine Liste von Objekten ausgibst.", ["strd"], "Stufe 3+"],
+   ["konst", "Klassenkonstanten", "MAX", "Werte wie MIN_HOEHE = 3, die für alle Objekte einer Klasse gelten.", ["cls"], "Stufe 3+"],
+   ["prop", "@property", "@", "Getter und Setter, die sich wie normale Attribute benutzen lassen. Bonus-Fähigkeit, nicht nötig für die Krone.", ["raise", "meth"], "Ausblick"]]],
+  ["Klassen II", [["m3", "Stufe 3: Klasse", "★3", "Den Weihnachtsbaum als Klasse lesen und erklären können.", ["meth", "strd", "m2"], "Weihnachtsbaum Stufe 3", 1],
+   ["inh", "Vererbung & super()", "super", "class Tannenbaum(Weihnachtsbaum) erbt alles und ändert nur, was anders ist.", ["meth"], "Stufe 3+"]]],
+  ["Klassen I", [["meth", "Methoden", ".m()", "Funktionen im Objekt. Ein _ vorne heißt: nur für den internen Gebrauch.", ["cls"], "Stufe 3"],
+   ["strd", "__str__", "str", "Legt fest, was print(objekt) anzeigt.", ["cls", "fmt"], "Stufe 3"],
+   ["raise", "raise & Validierung", "raise", "Ungültige Werte mit einem eigenen Fehler ablehnen, z. B. im Konstruktor.", ["tryex", "cls"], "Stufe 3+"]]],
+  ["Bauplan", [["m2", "Stufe 2: Funktionen", "★2", "Den Weihnachtsbaum mit Funktionen lesen und erklären können.", ["ret", "dflt", "m1"], "Weihnachtsbaum Stufe 2", 1],
+   ["cls", "class, __init__ & self", "cls", "Ein Bauplan, der Konstruktor und das Objekt selbst.", ["ret"], "Stufe 3"]]],
+  ["Funktionen", [["ret", "return", "ret", "Ein Ergebnis zurückgeben statt es nur anzuzeigen.", ["def"], "Stufe 2"],
+   ["dflt", "Standardwerte", "=…", "Parameter mit Voreinstellung, z. B. schmuck=\"***o\".", ["def"], "Stufe 2"],
+   ["m1", "Stufe 1: Baum prozedural", "★1", "Den prozeduralen Weihnachtsbaum lesen und erklären können.", ["fmt", "join", "rand", "tryex"], "Weihnachtsbaum Stufe 1", 1]]],
+  ["Schutz & Ordnung", [["tryex", "try / except", "try", "Fehler abfangen, statt das Programm abstürzen zu lassen.", ["whilel", "inp"], "Stufe 1"],
+   ["def", "def & Parameter", "def", "Eigene Funktionen schreiben, die Werte übergeben bekommen.", ["ifelse", "forr"], "Stufe 2"]]],
+  ["Werkzeuge", [["fmt", "Format-Minisprache", ":^", "Text ausrichten und Zahlen formatieren, z. B. :^{breite} oder :.2f.", ["fstr"], "Stufe 1"],
+   ["whilel", "while, break, continue", "while", "Wiederholen, bis eine Bedingung erfüllt ist.", ["ifelse"], "Stufe 1"],
+   ["nested", "Verschachtelte Schleifen", "for²", "Eine Schleife in einer Schleife, z. B. für das Dreieck.", ["forr"], "Übung Dreieck"],
+   ["join", "join() & Generator", "join", "Viele Zeichen zu einem Text verbinden: \"\".join(... for _ in range(n)).", ["forr", "listen"], "Stufe 1"],
+   ["rand", "import & random", "rnd", "Module laden und mit random.choice() zufällig auswählen.", ["listen"], "Stufe 1"]]],
+  ["Grundlagen", [["fstr", "print & f-Strings", "f\"\"", "Werte in Text einsetzen: f\"Höhe: {hoehe}\".", ["var"], "Stufe 1"],
+   ["inp", "input() & int()", "in()", "Eingaben lesen und in Zahlen umwandeln.", ["var"], "Stufe 1"],
+   ["ifelse", "if / elif / else", "if", "Entscheidungen treffen, z. B. breiterer Stamm ab Höhe 10.", ["var"], "Stufe 1"],
+   ["forr", "for & range()", "for", "Wiederholen mit Zähler: eine Baumzeile pro Durchlauf.", ["var"], "Stufe 1"],
+   ["listen", "Listen", "[ ]", "Werte sammeln mit [] und append().", ["var"], "Stufe 1"]]],
+  ["Wurzel", [["var", "Variablen & Datentypen", "x=1", "int, str, float und bool, und Werte mit = speichern.", [], "überall"]]]
+];
+// Kuppel: [id, Seite, Name, Rune, Beschreibung, [Voraussetzungen je Rang], [Selbstprüfung je Rang als [Frage, Hinweis]]]  Seite: L, R, K (Schlussstein)
+const PS = [
+  ["namen", "L", "Gut benennen", "Aa", "Namen, die einen Kommentar überflüssig machen.", [["var"], ["def"], ["cls"]],
+   [[["Benenne ich Variablen nach ihrem Inhalt statt mit x, a oder tmp?", "Ein guter Name beantwortet die Frage: Was steckt drin? anzahl_teilnehmer statt n. Kurze Namen wie i sind nur als Schleifenzähler üblich."], ["Halte ich mich an die Python-Schreibweise snake_case für Variablen und Funktionen?", "Laut Stilregel PEP 8: klein geschrieben, Wörter mit Unterstrich getrennt, z. B. max_wert oder lade_datei(). Eine einheitliche Schreibweise macht Code schneller lesbar."]], [["Sagt der Name einer Funktion, was sie tut, auch ohne Kommentar?", "Wenn eine Funktion einen Kommentar braucht, um verständlich zu sein, ist oft der Name zu ungenau: berechne_summe() statt mach_was()."], ["Beginnen meine Funktionsnamen mit einem Verb?", "Funktionen tun etwas: lade_daten(), pruefe_eingabe(). Variablen sind etwas: daten, eingabe. Das Verb macht den Unterschied sofort sichtbar."], ["Benenne ich um, wenn sich die Bedeutung ändert, statt einen Kommentar danebenzuschreiben?", "Namen veralten, wenn Code wächst. Umbenennen (in vielen Editoren mit F2) hält den Code ehrlich. Ein Kommentar daneben wird leicht vergessen."]], [["Liest sich mein Code an wichtigen Stellen fast wie ein Satz?", "Beispiel: if konto.ist_gedeckt(betrag): konto.abbuchen(betrag). Objekt und Methode ergeben zusammen eine verständliche Aussage."], ["Schreibe ich Klassennamen in CamelCase und als Hauptwort?", "Klassen beschreiben Dinge: Kunde, Bestellung, Spielfigur. Groß geschrieben und ohne Unterstrich, damit man sie sofort von Funktionen unterscheidet."], ["Zeige ich mit einem führenden Unterstrich, was nur intern gedacht ist?", "_hilfsmethode() bedeutet: bitte nicht von außen benutzen. Python verbietet es nicht, aber jeder Leser versteht die Absicht."], ["Schreibe ich feste Werte als Konstanten in GROSSBUCHSTABEN?", "MAX_VERSUCHE = 3 statt einer nackten 3 mitten im Code. So hat die Zahl einen Namen und lässt sich an einer Stelle ändern."]]]],
+  ["zerlegen", "L", "Zerlegen", "1/3", "Ein großes Problem in kleine, lösbare Teile aufteilen.", [["forr", "ifelse"], ["m1"], ["m2"]],
+   [[["Schreibe ich die Schritte einer Aufgabe auf, bevor ich programmiere?", "Ein paar Zeilen in normaler Sprache (Pseudocode) reichen: 1. Zahl abfragen, 2. prüfen, 3. Ergebnis ausgeben. Danach wird jede Zeile zu Code."], ["Kann ich ein Programm in Eingabe, Verarbeitung und Ausgabe aufteilen?", "Das EVA-Prinzip: Woher kommen die Daten, was passiert mit ihnen, was kommt heraus? Fast jedes Programm folgt diesem Grundmuster."]], [["Kann ich eine größere Aufgabe in Teile zerlegen, die ich einzeln bauen kann?", "Ein Teil ist klein genug, wenn du ihn in wenigen Minuten schreiben und testen kannst. Ist er größer, zerlege ihn weiter."], ["Teste ich einen Teil, bevor ich mit dem nächsten anfange?", "Kleine Schritte, oft ausführen. Tritt dann ein Fehler auf, weißt du, dass er im zuletzt geschriebenen Teil steckt."], ["Weiß ich, welcher Teil von welchem abhängt und in welcher Reihenfolge ich sie baue?", "Was andere Teile braucht, kommt später: erst die Eingabe, dann die Berechnung, die sie verwendet."]], [["Erkenne ich, welche Teile eine eigene Funktion verdienen?", "Faustregeln: Der Teil wiederholt sich, hat eine klar benennbare Aufgabe oder lässt sich einzeln testen."], ["Kann ich entscheiden, welche Daten und welches Verhalten in eine Klasse gehören?", "Gehören Daten und die Funktionen, die mit ihnen arbeiten, eng zusammen, ist das ein Kandidat für eine Klasse, z. B. ein Konto mit Kontostand und abbuchen()."], ["Hat jede meiner Funktionen genau eine Aufgabe?", "Lässt sich die Aufgabe nur mit „und“ beschreiben (lädt und prüft und speichert), lohnt sich oft eine Aufteilung."], ["Kann ich ein neues Problem zerlegen, ohne dass mir jemand die Schritte vorgibt?", "Übung: Schreibe zuerst nur die Funktionsnamen mit pass auf und fülle sie danach nacheinander."]]]],
+  ["muster", "L", "Mustererkennung", "1·3·5", "Wiederkehrende Strukturen sehen und nutzen.", [["nested"], ["join"], ["m1"]],
+   [[["Sehe ich, welche Werte sich bei einer Wiederholung jedes Mal ändern?", "Bei 1, 3, 5, 7 wächst der Wert immer um 2. Wer das Muster sieht, kann es in eine Schleife oder Formel übersetzen."], ["Merke ich, wenn ich fast denselben Code mehrfach schreibe?", "Kopierter Code mit kleinen Änderungen ist ein Signal: Hier steckt ein Muster, das eine Schleife oder Funktion werden will."]], [["Kann ich aus einem Muster eine Formel ableiten?", "Schreibe Durchlauf und Wert nebeneinander (1 → 1, 2 → 3, 3 → 5) und suche die Regel, hier 2 * n - 1."], ["Kann ich wiederholten Code durch eine Schleife ersetzen?", "Drei fast gleiche print-Zeilen werden zu einer for-Schleife. Nur der veränderliche Teil wird zur Variable."], ["Kann ich ein Muster erst auf Papier skizzieren und dann in Code übersetzen?", "Eine Skizze oder Tabelle zeigt, was sich ändert und was gleich bleibt. Das ist oft schneller, als direkt zu tippen."]], [["Erkenne ich ein bekanntes Muster in einer neuen Aufgabe wieder?", "Viele Aufgaben sind Abwandlungen voneinander: zählen, suchen, sammeln, filtern. Wer das Grundmuster erkennt, beginnt nicht bei null."], ["Erkenne ich typische Programm-Bausteine wieder, z. B. eine Eingabeschleife mit Fehlerprüfung?", "Solche bewährten Lösungen heißen Idiome. Beispiel: while True mit try/except und return, sobald die Eingabe gültig ist."], ["Kann ich ein Muster so verallgemeinern, dass es für beliebige Größen funktioniert?", "Ersetze feste Zahlen durch Variablen oder Parameter. Dann funktioniert dieselbe Lösung für 5, 50 oder 500."], ["Kann ich begründen, warum ein Muster funktioniert, nicht nur, dass es funktioniert?", "Beispiel: 2 * n - 1 ergibt immer eine ungerade Zahl. Deshalb lässt sich so eine Zeile genau mittig ausrichten."]]]],
+  ["abstr", "L", "Abstraktion", "( )", "Details verstecken und mit einem passenden Namen arbeiten.", [["def"], ["m2"], ["m3"]],
+   [[["Kann ich einen Codeblock durch einen Funktionsaufruf ersetzen, ohne dass sich das Ergebnis ändert?", "Das ist der erste Schritt der Abstraktion: Der Block bekommt einen Namen und steht nur noch an einer Stelle."], ["Kann ich einen festen Wert durch einen Parameter ersetzen?", "begruesse() sagt immer „Hallo Anna“, begruesse(name) funktioniert für alle. Der Parameter macht die Funktion allgemeiner."]], [["Kann ich eine Funktion benutzen, ohne an ihr Innenleben zu denken?", "Wie bei len() oder print(): Du weißt, was hineingeht und was herauskommt. Wie es intern funktioniert, ist für die Benutzung egal."], ["Kann ich erklären, was eine Funktion tut, nur anhand von Name, Parametern und Rückgabewert?", "Diese drei Dinge bilden ihre Schnittstelle. Gute Funktionen lassen sich allein daran verstehen."], ["Nutze ich Funktionen aus Modulen, ohne ihren Code kennen zu müssen?", "random.choice(), math.sqrt() und Co. sind fertige Abstraktionen. Die Dokumentation sagt, was sie tun, nicht wie."]], [["Kann ich erklären, warum eine Methode oft weniger Parameter braucht als eine vergleichbare Funktion?", "Die Methode kennt über self die Daten ihres Objekts. Was das Objekt schon weiß, muss man nicht mehr übergeben."], ["Kann ich trennen, was ein Objekt nach außen anbietet und was intern bleibt?", "Öffentliche Methoden sind das Versprechen an andere. Interne Details (mit _) darfst du später ändern, ohne andere zu stören."], ["Kann ich eine Elternklasse so schreiben, dass Kindklassen nur die Unterschiede ergänzen?", "Gemeinsames gehört in die Elternklasse. Die Kindklasse überschreibt nur, was bei ihr anders ist."], ["Kann ich benennen, was eine Abstraktion mir bringt und was sie verbirgt?", "Sie spart Wiederholung und macht Code lesbarer, versteckt aber Details. Bei der Fehlersuche muss man manchmal doch hineinschauen."]]]],
+  ["edge", "R", "Randfälle prüfen", "±0", "Immer fragen: Was passiert bei 0, bei −5, bei abc?", [["inp"], ["tryex"], ["raise"]],
+   [[["Teste ich mein Programm auch mit falschen Eingaben, z. B. Buchstaben oder einer leeren Eingabe?", "Nutzer tippen alles Mögliche. Ein robustes Programm stürzt dabei nicht ab, sondern sagt freundlich, was erwartet wird."], ["Probiere ich auch 0 und negative Zahlen aus?", "0 und negative Werte sind klassische Stolperfallen: Division durch 0, leere Schleifen, unsinnige Mengen."]], [["Prüfe ich Grenzwerte genau, also den letzten erlaubten und den ersten verbotenen Wert?", "Ist 1 bis 10 erlaubt, testest du 0, 1, 10 und 11. Fehler wie < statt <= stecken fast immer genau an diesen Stellen."], ["Fange ich gezielt bestimmte Fehler ab statt mit einem nackten except?", "except ValueError fängt nur das Erwartete. Ein nacktes except verschluckt auch Tippfehler im Code und erschwert die Fehlersuche."], ["Weiß ich, wie Typumwandlungen mit unerwarteten Werten umgehen, z. B. int(\"3.5\")?", "int(\"3.5\") wirft einen ValueError, int(3.5) ergibt dagegen 3. Solche Unterschiede entscheiden, ob eine Eingabe durchkommt."]], [["Lege ich Regeln so fest, dass ungültige Werte gar nicht erst entstehen?", "Mit einer Prüfung und raise im Konstruktor (__init__) gibt es nie ein Objekt in ungültigem Zustand."], ["Unterscheide ich zwischen falschem Typ (TypeError) und falschem Wert (ValueError)?", "TypeError: Es ist gar keine Zahl. ValueError: Es ist eine Zahl, aber nicht im erlaubten Bereich."], ["Bleibt mein Objekt gültig, wenn eine Änderung fehlschlägt?", "Erst prüfen, dann ändern. Schlägt die Prüfung fehl, bleibt der alte, gültige Zustand erhalten."], ["Schreibe ich Testfälle auf, bevor der Code fertig ist?", "Eine kleine Liste nach dem Muster „Eingabe → erwartetes Ergebnis“ zwingt dich, Randfälle vorher zu durchdenken."]]]],
+  ["debug", "R", "Fehler lesen & debuggen", "!?", "Fehlermeldungen verstehen, statt zu raten.", [["tryex"], ["raise"], ["m3p"]],
+   [[["Lese ich zuerst die letzte Zeile einer Fehlermeldung?", "Dort stehen Fehlerart und Grund, z. B. ValueError: invalid literal for int(). Das ist der wichtigste Hinweis."], ["Finde ich in der Fehlermeldung Datei und Zeilennummer und schaue dort nach?", "Der Traceback nennt z. B. line 12. Der Fehler steckt dort oder kurz davor, etwa eine fehlende Klammer in der Zeile darüber."]], [["Kann ich mit print() nachsehen, welchen Wert eine Variable gerade hat?", "print(f\"{wert=}\") zeigt Name und Inhalt. So siehst du, ob der Wert ist, was du erwartest."], ["Kenne ich typische Fehlerarten wie NameError, TypeError und IndentationError?", "NameError: Name unbekannt (Tippfehler?). TypeError: falscher Typ für eine Operation. IndentationError: Die Einrückung stimmt nicht."], ["Ändere ich immer nur eine Sache und teste dann erneut?", "Mehrere Änderungen auf einmal verwischen, welche geholfen hat und welche einen neuen Fehler eingebaut hat."]], [["Schreibe ich eigene Fehlermeldungen, die erklären, was falsch war?", "raise ValueError(\"Alter muss zwischen 0 und 120 liegen\") hilft mehr als ein stiller Absturz oder eine rätselhafte Meldung."], ["Kann ich einen Fehler eingrenzen, indem ich Teile des Codes einzeln teste?", "Halbieren: Funktioniert die erste Hälfte, liegt der Fehler in der zweiten. So findet man ihn schnell."], ["Kann ich einen Traceback durch mehrere Funktionsaufrufe zurückverfolgen?", "Ein Traceback liest sich von oben (Start) nach unten (Fehlerstelle). Jede Zeile ist ein Aufruf, der zum nächsten geführt hat."], ["Kann ich erklären, warum ein Fehler passiert ist, nicht nur, wie ich ihn behoben habe?", "Wer die Ursache versteht, macht den Fehler seltener wieder. Ein Satz dazu in den eigenen Notizen hilft."]]]],
+  ["lesen", "R", "Code lesen", "→", "Fremden Code verstehen, bevor man ihn ändert.", [["m1"], ["m2"], ["m3"]],
+   [[["Kann ich fremden Code Zeile für Zeile lesen und sagen, was passiert?", "Lies laut oder schreib es daneben: „Hier wird eine Liste angelegt, hier läuft eine Schleife über …“"], ["Finde ich heraus, wo ein Programm anfängt?", "In Python oft ganz unten, außerhalb aller Funktionen, oder im Block if __name__ == \"__main__\":."]], [["Kann ich vorhersagen, was ein Programm ausgibt, bevor ich es starte?", "Erst tippen, dann ausführen und vergleichen. Abweichungen zeigen genau, wo das Verständnis noch hakt."], ["Kann ich einem Funktionsaufruf folgen und wieder an die Aufrufstelle zurückkehren?", "Springe zur Definition, lies sie, merke dir den Rückgabewert und gehe zurück. Viele Editoren helfen mit „Gehe zu Definition“."], ["Erkenne ich, wo welche Variable einen neuen Wert bekommt?", "Suche nach dem Namen mit = dahinter. Bei Schleifen hilft eine kleine Tabelle mit den Werten pro Durchlauf."]], [["Finde ich mich in einer Klasse zurecht, die ich nicht selbst geschrieben habe?", "Starte bei __init__: Welche Attribute gibt es? Dann die öffentlichen Methoden. Interne mit _ erst bei Bedarf."], ["Weiß ich, welche besondere Methode Python bei print(), len() oder == aufruft?", "print() nutzt __str__, len() nutzt __len__, == nutzt __eq__. Diese Dunder-Methoden erklären vieles, was scheinbar „von allein“ passiert."], ["Kann ich bei Vererbung sagen, aus welcher Klasse eine Methode stammt?", "Python sucht zuerst in der eigenen Klasse, dann in der Elternklasse. Steht die Methode in der Kindklasse, überschreibt sie die der Eltern."], ["Lese und verstehe ich Code, bevor ich ihn kopiere oder ändere?", "Kopierter Code, den man nicht versteht, ist schwer zu reparieren. Zehn Minuten Lesen sparen oft eine Stunde Suchen."]]]],
+  ["ki", "R", "KI kritisch nutzen", "KI?", "Vorschläge prüfen, verstehen und ehrlich kennzeichnen.", [["m1"], ["m2"], ["m3p"]],
+   [[["Verstehe ich jede Zeile, die mir eine KI vorschlägt, bevor ich sie übernehme?", "Faustregel: Was du nicht erklären kannst, übernimmst du noch nicht. Frag nach, bis es klar ist."], ["Frage ich nach, wenn ich eine Erklärung nicht verstehe?", "Bitte um ein einfacheres Beispiel, eine andere Erklärung oder einen Vergleich mit etwas Bekanntem."]], [["Prüfe ich KI-Code mit eigenen Tests und Randfällen?", "KI-Code sieht oft richtig aus und ist es trotzdem nicht ganz. Teste ihn wie eigenen Code, gerade an den Grenzen."], ["Kann ich KI-Code in eigenen Worten erklären?", "Wenn du ihn jemand anderem erklären könntest, hast du ihn verstanden. Wenn nicht, ist das deine nächste Frage."], ["Versuche ich es zuerst selbst und frage dann gezielt?", "Erst ein eigener Versuch, dann eine konkrete Frage wie „Warum gibt mein Code X statt Y aus?“. So lernst du mehr als mit fertigen Lösungen."]], [["Kennzeichne ich ehrlich, was von mir und was von der KI stammt?", "Im Kurs, im Portfolio oder auf GitHub schafft Transparenz Vertrauen und zeigt, was du selbst kannst."], ["Erkenne ich, wenn eine KI-Antwort falsch, veraltet oder unnötig kompliziert ist?", "Warnzeichen: unbekannte Funktionen, viel mehr Code als nötig, Widersprüche zur Dokumentation. Im Zweifel nachprüfen."], ["Kann ich KI-Vorschläge an meinen Stil und Kenntnisstand anpassen?", "Bitte um Lösungen mit den Mitteln, die du schon kennst, oder vereinfache sie selbst. Der Code soll zu dir passen."], ["Weiß ich, wann ich bewusst ohne KI üben sollte?", "Bei neuen Grundlagen und vor Prüfungen lohnt es sich, erst allein zu üben. Die KI ist dann der Tutor danach, nicht davor."]]]],
+  ["para", "K", "Paradigmen-Denken", "P·F·O", "Erkennen, welcher Stil zu welchem Problem passt. Der Schlussstein der Kuppel.", [["m1"], ["m2"], ["m3"]],
+   [[["Kann ich erklären, was prozedurale Programmierung bedeutet?", "Das Programm ist eine Abfolge von Anweisungen, die von oben nach unten ausgeführt werden, ergänzt durch Schleifen und Bedingungen."], ["Kann ich ein kleines Programm prozedural von oben nach unten schreiben?", "Für kurze Skripte ist das oft der einfachste und beste Weg. Nicht jedes Problem braucht Funktionen oder Klassen."]], [["Kann ich sagen, wann Funktionen reichen und wann eine Klasse sinnvoll ist?", "Funktionen: Tätigkeiten ohne Gedächtnis. Klassen: Daten mit Verhalten, die zusammengehören und ihren Zustand behalten."], ["Kann ich prozeduralen Code in Funktionen umbauen, ohne das Ergebnis zu ändern?", "Das heißt Refactoring: Struktur verbessern, Verhalten gleich lassen. Danach immer prüfen, ob die Ausgabe noch stimmt."], ["Kann ich erklären, was Funktionen besser können als loser Code?", "Wiederverwendung, Namen für Abschnitte, Testbarkeit und Änderungen an nur einer Stelle."]], [["Kann ich dieselbe Aufgabe prozedural, mit Funktionen und objektorientiert lösen und vergleichen?", "Dieser Vergleich zeigt am besten, was jedes Paradigma bringt und was es kostet, etwa mehr Aufwand am Anfang."], ["Kann ich erklären, was Zustand bedeutet und warum Objekte ihn behalten?", "Zustand sind die aktuellen Werte eines Objekts. Sie bleiben zwischen Methodenaufrufen erhalten. Funktionen vergessen ihre lokalen Werte nach dem Aufruf."], ["Mische ich Stile bewusst, wo es passt?", "Python erlaubt alles nebeneinander. Eine Hilfsfunktion neben einer Klasse ist völlig normal, wenn sie nichts speichern muss."], ["Kenne ich weitere Paradigmen zumindest dem Namen nach, z. B. funktionale Programmierung?", "Funktional heißt: Funktionen ohne Nebenwirkungen, Werte werden nicht verändert. In Python zeigt sich das z. B. in map, filter und Comprehensions."]]]]
+];
+// Verständnisfragen zu den Baum-Knoten: [Frage, Musterantwort]
+const AQ = {"var": [["Was passiert bei `x = 5`?", "Python speichert den Wert `5` und verknüpft den Namen `x` damit. Das `=` ist eine Zuweisung, kein Vergleich."], ["Welche vier Grunddatentypen kennst du, mit je einem Beispiel?", "`int` (ganze Zahl, `42`), `float` (Kommazahl, `3.14`), `str` (Text, `\"Hallo\"`) und `bool` (`True` oder `False`)."], ["Wie findest du heraus, welchen Typ ein Wert hat?", "Mit `type(wert)`, z. B. ergibt `type(3.5)` den Typ `float`. Zum Prüfen im Code nimmt man meist `isinstance(wert, float)`."], ["Was ergibt `\"3\" + \"4\"` und was `3 + 4`?", "`\"34\"` und `7`. Bei Texten verbindet `+` die Teile, bei Zahlen rechnet es."], ["Was ergeben `7 / 2`, `7 // 2` und `7 % 2`?", "`3.5` (normale Division, ergibt immer `float`), `3` (ganzzahlige Division) und `1` (Rest der Division)."], ["Was ist der Unterschied zwischen `=` und `==`?", "`=` weist einen Wert zu. `==` vergleicht zwei Werte und ergibt `True` oder `False`."]], "fstr": [["Wie setzt du den Wert einer Variable in einen Text ein?", "Mit einem f-String: `f\"Hallo {name}\"`. Alles in geschweiften Klammern wird ausgewertet und eingesetzt."], ["Darf in den geschweiften Klammern eines f-Strings auch gerechnet werden?", "Ja, jeder Ausdruck ist erlaubt, z. B. `f\"{preis * 2}\"` oder `f\"{name.upper()}\"`."], ["Was bewirken `sep` und `end` bei `print()`?", "`sep` legt das Trennzeichen zwischen mehreren Werten fest (Standard: Leerzeichen), `end` das Zeichen am Ende (Standard: Zeilenumbruch). `print(\"a\", \"b\", sep=\"-\", end=\"!\")` gibt `a-b!` aus."], ["Wie gibst du geschweifte Klammern selbst in einem f-String aus?", "Doppelt schreiben: `f\"{{x}}\"` ergibt `{x}`."], ["Was zeigt `f\"{wert=}\"` an?", "Name und Wert zusammen, z. B. `wert=42`. Das ist praktisch zum Debuggen."]], "inp": [["Welchen Datentyp liefert `input()`?", "Immer `str`, auch wenn eine Zahl eingetippt wird. `\"5\"` ist Text, nicht die Zahl 5."], ["Wie machst du aus einer Eingabe eine ganze Zahl?", "Mit `int(input(\"Zahl: \"))`. Für Kommazahlen nimmst du `float(...)`."], ["Was passiert bei `int(\"abc\")`?", "Es gibt einen `ValueError`, weil sich der Text nicht in eine Zahl umwandeln lässt. Ohne `try / except` bricht das Programm ab."], ["Was ergeben `int(\"3.5\")` und `int(3.5)`?", "`int(\"3.5\")` wirft einen `ValueError`. `int(3.5)` ergibt `3`, weil die Nachkommastellen abgeschnitten werden, nicht gerundet."], ["Wie entfernst du Leerzeichen am Anfang und Ende einer Eingabe?", "Mit `.strip()`, also `input().strip()`. So wird aus `\"  5 \"` ein `\"5\"`."]], "ifelse": [["Wie ist ein `if / elif / else`-Block aufgebaut?", "`if` prüft die erste Bedingung, `elif` beliebig viele weitere, `else` fängt alles Übrige ab. Nur der erste zutreffende Zweig wird ausgeführt."], ["Was passiert, wenn mehrere `elif`-Bedingungen gleichzeitig wahr sind?", "Nur der erste wahre Zweig läuft, die übrigen werden übersprungen. Die Reihenfolge ist also wichtig."], ["Wie prüfst du, ob eine Zahl zwischen 3 und 20 liegt, beide Grenzen eingeschlossen?", "Mit `if 3 <= zahl <= 20:`. Python erlaubt solche verketteten Vergleiche."], ["Wozu dienen `and`, `or` und `not`?", "`and`: Beide Bedingungen müssen wahr sein. `or`: Mindestens eine muss wahr sein. `not` kehrt einen Wahrheitswert um."], ["Welche Werte gelten in einer Bedingung als falsch?", "`False`, `0`, `0.0`, der leere Text `\"\"`, leere Listen `[]` und `None`. Alles andere gilt als wahr."], ["Warum ist die Einrückung nach `if` wichtig?", "Sie legt fest, welche Zeilen zum Block gehören. Python nutzt Einrückung statt Klammern, üblich sind 4 Leerzeichen."]], "forr": [["Welche Zahlen liefert `range(5)`?", "`0, 1, 2, 3, 4`. Der Start ist 0, die Endzahl ist nicht enthalten."], ["Was bedeuten die drei Werte in `range(1, 10, 2)`?", "Start, Ende (nicht enthalten) und Schrittweite. Ergebnis: `1, 3, 5, 7, 9`."], ["Wie zählst du mit `range` rückwärts von 10 bis 1?", "Mit `range(10, 0, -1)`: negative Schrittweite, das Ende 0 ist nicht enthalten."], ["Wie läufst du direkt über die Elemente einer Liste?", "Mit `for farbe in farben:`. Einen Index brauchst du dafür nicht."], ["Wie bekommst du in einer Schleife Index und Element gleichzeitig?", "Mit `enumerate`: `for i, farbe in enumerate(farben):`."], ["Was bedeutet `_` als Schleifenvariable?", "Eine Konvention für „wird nicht gebraucht“: `for _ in range(3):` wiederholt einfach dreimal."]], "listen": [["Wie legst du eine Liste an und fügst ein Element hinzu?", "`zahlen = [1, 2]` und dann `zahlen.append(3)`."], ["Wie greifst du auf das erste und das letzte Element zu?", "Mit `liste[0]` und `liste[-1]`. Negative Indizes zählen von hinten."], ["Was liefert `liste[1:3]`?", "Einen Ausschnitt (Slice) mit den Elementen an Index 1 und 2. Das Ende ist nicht enthalten."], ["Wie findest du heraus, wie viele Elemente eine Liste hat?", "Mit `len(liste)`."], ["Wie prüfst du, ob ein Wert in einer Liste enthalten ist?", "Mit `in`, z. B. `if \"rot\" in farben:`."], ["Was ist der Unterschied zwischen `append` und `extend`?", "`append` fügt genau ein Element hinzu, auch eine ganze Liste als ein einziges Element. `extend` hängt alle Elemente einer anderen Liste einzeln an."]], "fmt": [["Was bewirken `<`, `>` und `^` in `f\"{text:^10}\"`?", "Links-, rechtsbündig und zentriert, jeweils in einem 10 Zeichen breiten Feld."], ["Wie gibst du eine Zahl mit genau zwei Nachkommastellen aus?", "Mit `f\"{preis:.2f}\"`. Aus `19.9` wird `19.90`."], ["Wie füllst du mit einem anderen Zeichen als dem Leerzeichen auf?", "Das Füllzeichen vor die Ausrichtung schreiben: `f\"{titel:*^20}\"` zentriert und füllt mit Sternen."], ["Wie nimmst du die Breite aus einer Variable?", "Verschachtelt: `f\"{text:^{breite}}\"`."], ["Wie gibst du große Zahlen mit Tausendertrennzeichen aus?", "`f\"{1234567:,}\"` ergibt `1,234,567`. Für deutsche Punkte ersetzt man das Komma danach."], ["Wie füllst du eine Zahl vorn mit Nullen auf?", "`f\"{7:03d}\"` ergibt `007`."]], "whilel": [["Wann nimmst du `while` statt `for`?", "Wenn vorher nicht feststeht, wie oft wiederholt wird, z. B. „frage, bis die Eingabe gültig ist“. `for` passt, wenn Anzahl oder Elemente bekannt sind."], ["Was macht `break`?", "Es beendet die Schleife sofort. Das Programm läuft nach der Schleife weiter."], ["Was macht `continue`?", "Es überspringt den Rest des aktuellen Durchlaufs und springt zum nächsten."], ["Was ist eine Endlosschleife, und wann ist `while True` trotzdem sinnvoll?", "Eine Schleife, deren Bedingung nie falsch wird. `while True` ist sinnvoll, wenn sie innen gezielt mit `break` oder `return` verlassen wird, etwa bei Eingabeschleifen."], ["Wie brichst du ein hängendes Programm im Terminal ab?", "Mit Strg + C. Python beendet es dann mit einem `KeyboardInterrupt`."]], "nested": [["Wie oft läuft die innere Schleife insgesamt, wenn die äußere 3-mal und die innere 4-mal läuft?", "12-mal, denn für jeden äußeren Durchlauf läuft die innere Schleife komplett."], ["Wie gibst du ein Dreieck aus Sternen mit 5 Zeilen aus?", "Kurz: `for i in range(1, 6): print(\"*\" * i)`. Mit zwei Schleifen zählt die äußere die Zeilen und die innere druckt `i` Sterne."], ["Wie hängt die innere Schleife von der äußeren ab?", "Oft über die äußere Variable, z. B. `for j in range(i):`. So wächst jede Zeile mit."], ["Warum braucht `print` in der inneren Schleife oft `end=\"\"`?", "Damit nicht jedes Zeichen in einer eigenen Zeile landet. Nach der inneren Schleife sorgt ein leeres `print()` für den Zeilenumbruch."], ["Was beendet `break` in einer verschachtelten Schleife?", "Nur die innerste Schleife, in der es steht. Die äußere läuft weiter."]], "join": [["Was macht `\"-\".join([\"a\", \"b\", \"c\"])`?", "Es verbindet die Elemente mit `-` dazwischen und ergibt `\"a-b-c\"`."], ["Welche Elemente darf die Liste bei `join` enthalten?", "Nur Texte. Zahlen musst du vorher umwandeln, z. B. `\", \".join(str(z) for z in zahlen)`."], ["Was ist ein Generator-Ausdruck wie `(x * 2 for x in zahlen)`?", "Er erzeugt seine Werte erst bei Bedarf, statt sofort eine ganze Liste zu bauen. Das spart Speicher und passt direkt in Funktionen wie `join`, `sum` oder `max`."], ["Was ist der Unterschied zwischen `[x for x in ...]` und `(x for x in ...)`?", "Eckige Klammern erzeugen sofort eine Liste (List Comprehension). Runde Klammern erzeugen einen Generator, der nur einmal durchlaufen werden kann."], ["Wie erstellst du mit einer Comprehension die geraden Zahlen von 0 bis 10?", "`[x for x in range(11) if x % 2 == 0]` ergibt `[0, 2, 4, 6, 8, 10]`."], ["Wie wiederholst du einen Text 5-mal?", "Mit `*`: `\"ab\" * 5` ergibt `\"ababababab\"`."]], "rand": [["Was ist der Unterschied zwischen `import random` und `from random import choice`?", "Beim ersten schreibst du `random.choice(...)`, beim zweiten nur `choice(...)`. Das erste zeigt deutlicher, woher die Funktion stammt."], ["Was liefert `random.choice(\"abc\")`?", "Ein zufälliges Zeichen aus dem Text, also `\"a\"`, `\"b\"` oder `\"c\"`. Das funktioniert mit jeder Sequenz, auch mit Listen."], ["Wie erzeugst du eine zufällige ganze Zahl von 1 bis 6?", "Mit `random.randint(1, 6)`. Hier sind beide Grenzen enthalten, anders als bei `range`."], ["Wie beeinflusst du, wie oft `choice` etwas auswählt?", "Durch Wiederholung in der Auswahl: Bei `\"***o\"` kommt `o` in etwa einem von vier Fällen. Alternativ gibt es `random.choices(..., weights=...)`."], ["Wozu dient `random.seed(42)`?", "Er macht die Zufallsfolge wiederholbar: Mit gleichem Seed kommen dieselben „Zufallszahlen“. Praktisch zum Testen."], ["Wie mischst du eine Liste zufällig?", "Mit `random.shuffle(liste)`. Die Liste wird direkt verändert, die Funktion gibt nichts zurück."]], "tryex": [["Wie ist ein `try / except`-Block aufgebaut?", "In `try` steht der Code, der fehlschlagen kann, in `except Fehlerart:` die Reaktion darauf."], ["Warum solltest du die Fehlerart hinter `except` angeben?", "Damit nur der erwartete Fehler abgefangen wird. Ein nacktes `except:` verschluckt auch echte Programmierfehler."], ["Wie kommst du an die Fehlermeldung selbst?", "Mit `except ValueError as fehler:` und dann z. B. `print(fehler)`."], ["Wofür sind `else` und `finally` bei `try`?", "`else` läuft, wenn kein Fehler auftrat. `finally` läuft immer, z. B. zum Aufräumen."], ["Wie fängst du mehrere Fehlerarten ab?", "Als Tupel: `except (ValueError, TypeError):`. Oder mit mehreren `except`-Blöcken, wenn die Reaktionen verschieden sein sollen."], ["Was passiert mit einem Fehler, den kein `except` abfängt?", "Er wandert nach oben zur aufrufenden Stelle. Fängt ihn niemand, bricht das Programm mit einem Traceback ab."]], "def": [["Wie definierst du eine Funktion mit zwei Parametern?", "`def addiere(a, b):` und darunter eingerückt der Funktionskörper."], ["Was ist der Unterschied zwischen Parameter und Argument?", "Parameter sind die Namen in der Definition (`a`, `b`), Argumente die Werte beim Aufruf, z. B. in `addiere(2, 3)`."], ["Was gibt eine Funktion ohne `return` zurück?", "`None`."], ["Was sind Schlüsselwort-Argumente?", "Argumente, die beim Aufruf mit Namen übergeben werden: `addiere(b=3, a=2)`. Die Reihenfolge ist dann egal und der Aufruf lesbarer."], ["Kann eine Funktion Variablen von außerhalb verwenden?", "Lesen ja. Eine Zuweisung erzeugt aber eine neue lokale Variable. Besser: Werte als Parameter hineingeben und mit `return` zurückgeben."], ["Wozu dient ein Docstring?", "Ein Text in dreifachen Anführungszeichen direkt unter `def`. Er beschreibt die Funktion und erscheint bei `help(funktion)`."]], "ret": [["Was ist der Unterschied zwischen `return` und `print()`?", "`print()` zeigt einen Wert nur an. `return` gibt ihn an die aufrufende Stelle zurück, wo er gespeichert oder weiterverwendet werden kann."], ["Was passiert mit Code, der in einer Funktion nach `return` steht?", "Er wird nicht mehr ausgeführt, denn `return` beendet die Funktion sofort."], ["Kann eine Funktion mehrere Werte zurückgeben?", "Ja, als Tupel: `return minimum, maximum`. Beim Aufruf entpackt man sie: `lo, hi = grenzen()`."], ["Warum ersetzt `return` in einer Schleife oft `break`?", "`return` beendet Schleife und Funktion zugleich und liefert direkt das Ergebnis, z. B. die gültige Eingabe."], ["Was gibt `print(print(\"hi\"))` aus?", "Erst `hi`, dann `None`, weil `print` selbst nichts zurückgibt."]], "dflt": [["Wie gibst du einem Parameter einen Standardwert?", "`def begruesse(name=\"Gast\"):`. Ohne Argument wird `\"Gast\"` verwendet."], ["In welcher Reihenfolge müssen Parameter mit und ohne Standardwert stehen?", "Erst die ohne, dann die mit Standardwert: `def f(a, b=2):`. Andersherum gibt es einen `SyntaxError`."], ["Warum ist `def f(liste=[])` gefährlich?", "Die Liste wird nur einmal erzeugt und bei jedem Aufruf wiederverwendet, Änderungen bleiben also erhalten. Besser ist `liste=None` und innen `if liste is None: liste = []`."], ["Wie änderst du nur einen von mehreren Standardwerten?", "Mit dem Namen beim Aufruf, z. B. `baum(5, schmuck=\"+\")`, statt alle Werte der Reihe nach anzugeben."], ["Wann ist `None` ein guter Standardwert?", "Wenn „nichts angegeben“ eine eigene Bedeutung hat, z. B. bei `def neu(schmuck=None)`: Nur wenn etwas übergeben wird, ändert sich etwas."]], "m1": [["Was bedeutet „prozedural“?", "Der Code läuft Schritt für Schritt von oben nach unten, mit Schleifen und Bedingungen, aber ohne eigene Funktionen oder Klassen."], ["Welche Vorteile hat ein prozedurales Skript?", "Es ist kurz, direkt lesbar und schnell geschrieben. Für kleine, einmalige Aufgaben reicht es völlig."], ["Wo stößt prozeduraler Code an Grenzen?", "Wiederholte Teile müssen kopiert werden, Änderungen sind an vielen Stellen nötig, und einzelne Teile lassen sich schlecht testen."], ["Woran erkennst du Abschnitte, die später Funktionen werden könnten?", "An Kommentaren wie `# Eingabe` oder an Blöcken mit einer klaren Aufgabe. Der Kommentar wird später oft zum Funktionsnamen."], ["Wie zentrierst du eine Zeile in einer festen Breite?", "Mit der Format-Minisprache: `print(f\"{zeile:^{breite}}\")`."], ["Warum steht eine Eingabeprüfung oft in einer `while True`-Schleife?", "Damit so lange neu gefragt wird, bis die Eingabe gültig ist. Erst dann verlässt `break` die Schleife."]], "m2": [["Welche Vorteile bringen Funktionen gegenüber prozeduralem Code?", "Wiederverwendung ohne Kopieren, sprechende Namen, Änderungen an einer Stelle und einzeln testbare Teile."], ["Warum ist es besser, wenn eine Funktion einen Wert zurückgibt, statt selbst zu drucken?", "Dann entscheidet der Aufrufer, was mit dem Ergebnis passiert: ausgeben, speichern, weitergeben oder testen."], ["Was ist eine „reine“ Funktion?", "Eine Funktion, die bei gleichen Argumenten immer dasselbe liefert und nichts außerhalb verändert. Sie ist besonders leicht zu testen."], ["Was bedeutet Refactoring?", "Code umbauen, ohne sein Verhalten zu ändern, z. B. Blöcke in Funktionen auslagern. Danach prüft man, ob die Ausgabe gleich bleibt."], ["Was können Funktionen allein nicht gut?", "Sich etwas zwischen zwei Aufrufen merken. Jeder Aufruf beginnt von vorn, ein Zustand muss von außen hereingegeben werden."], ["Wie testest du eine einzelne Funktion schnell?", "Mit `assert`, z. B. `assert addiere(2, 3) == 5`. Schlägt die Prüfung fehl, gibt es einen `AssertionError`."]], "cls": [["Was ist der Unterschied zwischen Klasse und Objekt?", "Die Klasse ist der Bauplan, das Objekt ein konkretes Exemplar daraus. Aus einer Klasse lassen sich beliebig viele Objekte erzeugen."], ["Wann wird `__init__` aufgerufen?", "Automatisch beim Erzeugen eines Objekts, z. B. bei `konto = Konto(100)`. Dort bekommt das Objekt seine Startwerte."], ["Was ist `self`?", "Das Objekt selbst. Über `self.name` speichert und liest eine Methode die Daten genau dieses Objekts."], ["Warum steht `self` in der Definition, aber nicht beim Aufruf?", "Python übergibt es automatisch: `konto.einzahlen(50)` wird intern zu `Konto.einzahlen(konto, 50)`."], ["Was ist ein Attribut?", "Ein Wert, der zum Objekt gehört, z. B. `self.kontostand`. Jedes Objekt hat seine eigenen Attributwerte."], ["Was passiert, wenn du `self.` vor einem Attribut vergisst?", "Dann entsteht nur eine lokale Variable in der Methode. Sie ist nach dem Methodenende weg und für andere Methoden unsichtbar."]], "meth": [["Was ist der Unterschied zwischen einer Funktion und einer Methode?", "Eine Methode gehört zu einer Klasse und bekommt das Objekt als `self`. Man ruft sie über das Objekt auf: `objekt.methode()`."], ["Wie ruft eine Methode eine andere Methode desselben Objekts auf?", "Über `self`: `self.andere_methode()`."], ["Was bedeutet ein Unterstrich vor dem Methodennamen?", "Eine Konvention für „intern“: `_hilfe()` ist nicht für die Benutzung von außen gedacht. Python verhindert den Zugriff aber nicht."], ["Wie kann eine Methode den Zustand des Objekts ändern?", "Indem sie Attribute neu zuweist, z. B. `self.kontostand -= betrag`. Die Änderung bleibt am Objekt erhalten."], ["Was ist der Unterschied zwischen `objekt.methode` und `objekt.methode()`?", "Ohne Klammern bekommst du die Methode selbst, mit Klammern wird sie ausgeführt."]], "strd": [["Wann ruft Python `__str__` auf?", "Bei `print(objekt)` und bei `str(objekt)`, also immer, wenn eine lesbare Textdarstellung gebraucht wird."], ["Was muss `__str__` zurückgeben?", "Einen Text (`str`). Gibt sie keinen Text zurück, z. B. `None`, weil sie nur selbst druckt, meldet Python einen `TypeError`."], ["Was zeigt `print(objekt)`, wenn es kein `__str__` gibt?", "Etwas wie `<__main__.Konto object at 0x...>`, also Klassenname und Speicheradresse."], ["Was sind „Dunder-Methoden“?", "Methoden mit doppelten Unterstrichen wie `__init__`, `__str__` oder `__len__`. Python ruft sie bei bestimmten Operationen automatisch auf."], ["Wie gibst du in `__str__` mehrere Zeilen zurück?", "Die Zeilen in einer Liste sammeln und mit `\"\\n\".join(zeilen)` verbinden."]], "raise": [["Wie löst du selbst einen Fehler aus?", "Mit `raise`, z. B. `raise ValueError(\"Höhe muss zwischen 3 und 20 liegen\")`."], ["Warum prüft man Werte oft schon im Konstruktor?", "Damit kein Objekt mit ungültigen Werten entstehen kann. Alle späteren Methoden dürfen sich darauf verlassen."], ["Wann nimmst du `TypeError` und wann `ValueError`?", "`TypeError` bei falschem Typ (Text statt Zahl), `ValueError` bei richtigem Typ, aber unzulässigem Wert (Zahl außerhalb des Bereichs)."], ["Wie prüfst du, ob ein Wert eine ganze Zahl ist?", "Mit `isinstance(wert, int)`. Achtung: Auch `True` und `False` gelten dabei als `int`."], ["Was passiert nach `raise` mit dem restlichen Code der Methode?", "Er wird nicht mehr ausgeführt. Der Fehler geht an den Aufrufer, der ihn mit `try / except` abfangen kann."], ["Warum ist eine eigene Prüfmethode wie `_pruefe_hoehe()` sinnvoll?", "Dann nutzen Konstruktor und andere Methoden dieselbe Regel, und sie steht nur an einer Stelle."]], "m3": [["Welche Vorteile bietet eine Klasse gegenüber reinen Funktionen?", "Daten und Verhalten gehören zusammen, das Objekt behält seinen Zustand, und man kann beliebig viele unabhängige Objekte erzeugen."], ["Was bedeutet der „Zustand“ eines Objekts?", "Die aktuellen Werte seiner Attribute. Sie bleiben zwischen Methodenaufrufen erhalten."], ["Was bedeutet Kapselung?", "Interne Details werden hinter Methoden versteckt. Von außen benutzt man nur die vorgesehene Schnittstelle."], ["Wann lohnt sich eine Klasse eher nicht?", "Wenn sich nichts merken muss und es nur um einen einzelnen Arbeitsschritt geht. Dann reicht eine Funktion."], ["Wie erzeugst du zwei unabhängige Objekte derselben Klasse?", "Mit zwei Aufrufen: `a = Konto(100)` und `b = Konto(50)`. Änderungen an `a` betreffen `b` nicht."], ["Warum gibt eine zustandsändernde Methode oft nichts zurück?", "Sie ändert das Objekt selbst. Das Ergebnis steckt danach im Objekt, ein Rückgabewert ist nicht nötig."]], "inh": [["Wie schreibst du, dass eine Klasse von einer anderen erbt?", "`class Tannenbaum(Weihnachtsbaum):`. Die Elternklasse steht in den Klammern."], ["Was erbt eine Kindklasse?", "Alle Methoden und Klassenattribute der Elternklasse. Sie funktionieren sofort, ohne dass man sie neu schreibt."], ["Was bedeutet „Methode überschreiben“?", "Die Kindklasse definiert eine Methode mit demselben Namen neu. Für ihre Objekte wird dann diese Version verwendet."], ["Wozu dient `super().__init__(...)`?", "Es ruft den Konstruktor der Elternklasse auf, damit deren Startwerte und Prüfungen ebenfalls laufen."], ["Wie prüfst du, ob ein Objekt zu einer Klasse oder einer ihrer Kindklassen gehört?", "Mit `isinstance(objekt, Klasse)`. Ein Tannenbaum ist dabei auch ein Weihnachtsbaum."], ["Wann ist Vererbung sinnvoll?", "Bei einer „ist ein“-Beziehung: Ein Tannenbaum ist ein Weihnachtsbaum. Bei „hat ein“ (ein Auto hat einen Motor) ist ein Attribut besser."]], "repr": [["Was ist der Unterschied zwischen `__str__` und `__repr__`?", "`__str__` liefert die lesbare Darstellung für Menschen, `__repr__` die eindeutige für Entwickler, idealerweise so, wie man das Objekt erzeugt."], ["Wann wird `__repr__` verwendet?", "Bei `repr(objekt)`, in der interaktiven Konsole und wenn Objekte in einer Liste ausgegeben werden, z. B. bei `print([a, b])`."], ["Was bewirkt `!r` in einem f-String?", "Es nutzt `repr()` statt `str()`, bei Texten also mit Anführungszeichen: `f\"{name!r}\"` ergibt `'Anna'`."], ["Warum `type(self).__name__` statt eines festen Klassennamens?", "Dann zeigt auch eine Kindklasse ihren richtigen Namen an, ohne dass sie `__repr__` neu schreiben muss."], ["Was zeigt `print(objekt)`, wenn es nur `__repr__` gibt?", "Die Ausgabe von `__repr__`, denn Python nutzt es als Ersatz, wenn `__str__` fehlt."]], "konst": [["Was ist ein Klassenattribut?", "Ein Wert, der direkt in der Klasse steht, nicht in `__init__`. Er gilt für alle Objekte gemeinsam."], ["Wie greifst du in einer Methode auf eine Klassenkonstante zu?", "Über `self.MAX_HOEHE` oder über den Klassennamen, z. B. `Weihnachtsbaum.MAX_HOEHE`."], ["Warum werden Konstanten groß geschrieben?", "Als Signal: Dieser Wert soll sich nicht ändern. Python erzwingt das nicht, es ist eine Konvention."], ["Was passiert bei `objekt.MAX_HOEHE = 50`?", "Das Objekt bekommt ein eigenes Attribut mit diesem Namen. Die Klassenkonstante bleibt für alle anderen Objekte unverändert."], ["Welche Vorteile haben Konstanten gegenüber festen Zahlen im Code?", "Sie haben einen Namen, der die Zahl erklärt, und lassen sich an einer einzigen Stelle ändern."]], "prop": [["Was macht `@property`?", "Es macht eine Methode wie ein Attribut lesbar: `baum.hoehe` statt `baum.get_hoehe()`."], ["Wie schreibst du einen Setter mit `@property`?", "Mit `@hoehe.setter` über einer zweiten Methode `def hoehe(self, wert):`, in der geprüft und gespeichert wird."], ["Warum speichert man den Wert dann meist in `self._hoehe`?", "Weil `self.hoehe` schon die Property ist. Mit `_hoehe` wird intern gespeichert, ohne dass sich die Property endlos selbst aufruft."], ["Welchen Vorteil hat eine Property gegenüber `get_`- und `set_`-Methoden?", "Der Zugriff bleibt so einfach wie bei einem Attribut, trotzdem läuft im Hintergrund eine Prüfung."], ["Wie machst du ein Attribut nur lesbar?", "Nur `@property` ohne Setter schreiben. Eine Zuweisung führt dann zu einem `AttributeError`."]], "m3p": [["Warum sollte eine Klasse ihre Daten selbst prüfen?", "Weil die Werte aus vielen Quellen kommen können: Eingabe, Code, Dateien. Die Klasse ist die eine Stelle, an der die Regel garantiert immer gilt."], ["Warum gehört `input()` nicht in den Konstruktor?", "Sonst würde jedes neue Objekt auf eine Tastatureingabe warten. Objekte im Code oder in Tests zu erzeugen wäre dann kaum möglich."], ["Wie arbeiten Eingabefunktion und Klasse bei Fehlern zusammen?", "Die Klasse wirft mit `raise` einen Fehler, die Eingabefunktion fängt ihn mit `try / except` ab und fragt erneut."], ["Wie stellst du sicher, dass eine Änderung das Objekt nicht ungültig macht?", "Erst prüfen, dann zuweisen. Schlägt die Prüfung fehl, bleibt der alte Wert erhalten."], ["Wie viel muss eine Kindklasse neu schreiben, wenn die Elternklasse gut gebaut ist?", "Nur die Unterschiede. Prüfung, Ausgabe und alles Gemeinsame erbt sie."], ["Wie gibst du eine Liste von Objekten lesbar aus?", "Mit einer `__repr__`-Methode, denn `print(liste)` nutzt für jedes Element `repr()`."], ["Welche Werkzeuge kommen in einer robusten, erweiterbaren Klasse zusammen?", "Validierung mit `raise`, Klassenkonstanten, Methoden, die den Zustand sicher ändern, `__str__` und `__repr__` sowie Vererbung mit `super()`."]]};
+const N = {}, P = {};
+T.forEach(([tier, row]) => row.forEach(([id, t, g, d, req, s, ms]) => { N[id] = { id, t, g, d, req, s, ms: !!ms, tier, xp: ms ? 50 : req.length ? 20 : 10 }; }));
+PS.forEach(([id, side, t, g, d, reqs, qs]) => { P[id] = { id, side, t, g, d, reqs, qs }; });
+const PXP = [0, 10, 15, 20], PER = 150, ROMAN = ["", "I", "II", "III"];
+const RANKS = [[1, "Samenkorn"], [2, "Keimling"], [3, "Zweig"], [4, "Ast"], [5, "Baumkrone"], [6, "Hüter des Baums"], [7, "Sternenträger"], [8, "Baumeister der Kuppel"]];
+const KEY = 'python-skilltree-rpg-v1', PKEY = 'python-skilltree-rpg-kuppel-v1', CKEY = 'python-skilltree-rpg-fragen-v1', AKEY = 'python-skilltree-rpg-karten-v1';
+let done = new Set(), pr = {}, ck = {}, ans = {}, openHint = new Set(), sel = 'var', msg = '', win = false, popId = null;
+try { JSON.parse(localStorage.getItem(KEY) || '[]').forEach(id => N[id] && done.add(id)); } catch (e) {}
+try { const o = JSON.parse(localStorage.getItem(PKEY) || '{}'); Object.keys(o).forEach(id => { if (P[id]) pr[id] = Math.max(0, Math.min(3, +o[id] || 0)); }); } catch (e) {}
+try { const o = JSON.parse(localStorage.getItem(CKEY) || '{}'); if (o && typeof o === 'object') ck = o; } catch (e) {}
+try { const o = JSON.parse(localStorage.getItem(AKEY) || '{}'); if (o && typeof o === 'object') ans = o; } catch (e) {}
+const rk = (id) => pr[id] || 0;
+const qid = (id, r, k) => `${id}-${r}-${k}`;
+const qOf = (q) => {
+  if (q.startsWith('a:')) { const [, id, k] = q.split(':'); return { kind: 'a', id, k: +k, title: N[id].t, q: AQ[id][+k][0], h: AQ[id][+k][1] }; }
+  const [id, r, k] = q.split('-'); return { kind: 'p', id, r: +r, k: +k, title: P[id].t, q: P[id].qs[+r][+k][0], h: P[id].qs[+r][+k][1] };
+};
+const hasAns = (q) => !!(ans[q] && ans[q].a && ans[q].a.trim());
+const cks = (id, r) => { const a = (ck[id] || {})[r] || []; return P[id].qs[r].map((_, i) => !!a[i]); };
+const allCk = (id, r) => cks(id, r).every(Boolean);
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...done])); localStorage.setItem(PKEY, JSON.stringify(pr)); localStorage.setItem(CKEY, JSON.stringify(ck)); localStorage.setItem(AKEY, JSON.stringify(ans)); } catch (e) {} };
+const avail = (id) => N[id].req.every(r => done.has(r));
+const kids = (id) => Object.values(N).filter(n => n.req.includes(id)).map(n => n.id);
+const pkids = (id) => PS.filter(p => p[5].some(r => r.includes(id))).map(p => p[0]);
+const pNextOk = (id) => rk(id) < 3 && P[id].reqs[rk(id)].every(r => done.has(r));
+function dependents(id, acc = new Set()) { kids(id).forEach(k => { if (done.has(k) && !acc.has(k)) { acc.add(k); dependents(k, acc); } }); return acc; }
+function settle() { // Ränge zurückstufen, deren Voraussetzungen fehlen
+  const lost = [];
+  PS.forEach(([id]) => { let r = rk(id); while (r > 0 && !P[id].reqs.slice(0, r).every(q => q.every(x => done.has(x)))) r--; if (r < rk(id)) { lost.push(`${P[id].t} → Rang ${ROMAN[r] || '0'}`); pr[id] = r; } });
+  return lost;
+}
+const xpOf = () => [...done].reduce((a, id) => a + N[id].xp, 0) + Object.values(pr).reduce((a, r) => a + PXP.slice(0, r + 1).reduce((x, y) => x + y, 0), 0);
+const lvlOf = (xp) => Math.floor(xp / PER) + 1;
+const rankOf = (l) => RANKS.filter(r => r[0] <= l).pop()[1];
+
+const board = document.getElementById('board'), svg = document.getElementById('paths'), dome = document.getElementById('dome'), pl = document.getElementById('pl');
+function render() {
+  const narrow = board.clientWidth < 760;
+  board.classList.toggle('narrow', narrow);
+  const need = sel && N[sel] && !done.has(sel) && !avail(sel) ? N[sel].req.filter(r => !done.has(r))
+    : sel && P[sel] && rk(sel) < 3 ? P[sel].reqs[rk(sel)].filter(r => !done.has(r)) : [];
+  board.querySelectorAll('.tier').forEach(r => r.remove());
+  board.insertAdjacentHTML('beforeend', T.map(([tier, row]) => `<div class="tier"><span class="tier-name">${esc(tier)}</span>${row.map(([id]) => {
+    const n = N[id], st = done.has(id) ? 'done' : avail(id) ? 'av' : 'lk';
+    const cls = ['nd', st, n.ms ? 'ms' : '', sel === id ? 'sel' : '', need.includes(id) ? 'need' : '', popId === id ? 'pop' : ''].join(' ');
+    return `<button type="button" class="${cls}" data-id="${id}" aria-pressed="${done.has(id)}" aria-label="${esc(n.t)}, ${st === 'done' ? 'erlernt' : st === 'av' ? 'bereit' : 'versiegelt'}"><span class="md"><span>${esc(n.g)}</span></span><span class="nm">${esc(n.t)}</span><span class="xpv">${n.xp} XP</span></button>`;
+  }).join('')}</div>`).join(''));
+  pl.innerHTML = PS.map(([id]) => {
+    const p = P[id], r = rk(id);
+    const cls = ['pn', r ? 'r' + r : '', !r && pNextOk(id) ? 'av' : '', r && r < 3 && pNextOk(id) ? 'av' : '', p.side === 'K' ? 'key' : '', sel === id ? 'sel' : '', popId === id ? 'pop' : ''].join(' ');
+    return `<button type="button" class="${cls}" data-p="${id}" aria-label="${esc(p.t)}, Rang ${r} von 3"><span class="md"><span>${esc(p.g)}</span></span><span class="pips">${[1, 2, 3].map(i => `<i class="${i <= r ? 'on' : ''}"></i>`).join('')}</span><span class="nm">${esc(p.t)}</span></button>`;
+  }).join('');
+  popId = null;
+  const xp = xpOf(), l = lvlOf(xp);
+  document.getElementById('lvl').textContent = l;
+  document.getElementById('rank').textContent = rankOf(l);
+  document.getElementById('xpTxt').textContent = `${xp} XP`;
+  document.getElementById('xpBar').style.width = ((xp % PER) / PER * 100) + '%';
+  document.getElementById('xpNext').textContent = `nächstes Level: ${l * PER} XP`;
+  document.getElementById('stDone').textContent = `${done.size} / ${Object.keys(N).length}`;
+  document.getElementById('stMs').textContent = `${[...done].filter(id => N[id].ms).length} / 4`;
+  document.getElementById('stP').textContent = `${Object.values(pr).reduce((a, r) => a + r, 0)} / ${PS.length * 3}`;
+  draw();
+  renderLog();
+  if (typeof updRevBtns === 'function') updRevBtns();
+}
+function draw() {
+  const b = board.getBoundingClientRect(), W = b.width, H = b.height, narrow = board.classList.contains('narrow');
+  // Kuppel
+  const m = narrow ? 34 : 54, y0 = narrow ? 40 : 52, rx = W / 2 - m, ry = narrow ? Math.min(rx * .7, 150) : Math.min(rx * .72, 330);
+  const cy = y0 + ry, bot = narrow ? 300 : H - 46, cx = W / 2;
+  const left = `M${m},${bot} L${m},${cy} A${rx},${ry} 0 0 1 ${cx},${y0}`;
+  const right = `M${W - m},${bot} L${W - m},${cy} A${rx},${ry} 0 0 0 ${cx},${y0}`;
+  const side = (s) => PS.filter(p => p[1] === s).reduce((a, p) => a + rk(p[0]), 0) / (PS.filter(p => p[1] === s).length * 3);
+  const pL = side('L'), pR = side('R'), full = pL === 1 && pR === 1 && rk('para') === 3;
+  dome.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  dome.innerHTML = `<defs><linearGradient id="vg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#7b5ce0"/><stop offset="1" stop-color="${full ? '#f0c35a' : '#d7c2ff'}"/></linearGradient>
+    <filter id="vgl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <path d="${left}" fill="none" stroke="#2a2350" stroke-width="10" stroke-linecap="round"/><path d="${right}" fill="none" stroke="#2a2350" stroke-width="10" stroke-linecap="round"/>
+    <path id="dL" d="${left}" fill="none" stroke="url(#vg)" stroke-width="6" stroke-linecap="round" filter="url(#vgl)"/>
+    <path id="dR" d="${right}" fill="none" stroke="url(#vg)" stroke-width="6" stroke-linecap="round" filter="url(#vgl)"/>`;
+  const dL = document.getElementById('dL'), dR = document.getElementById('dR'), L = dL.getTotalLength();
+  [[dL, pL], [dR, pR]].forEach(([el, f]) => { el.setAttribute('stroke-dasharray', `${f * L} ${L + 10}`); if (!f) el.setAttribute('stroke-opacity', '0'); });
+  const frac = [.1, .33, .56, .8];
+  const place = (id, el, f) => { const pt = el.getPointAtLength(f * L); const n = pl.querySelector(`[data-p="${id}"]`); if (n) { const h = n.querySelector('.md').offsetHeight; n.style.left = pt.x + 'px'; n.style.top = (pt.y - h / 2 - 6) + 'px'; } };
+  PS.filter(p => p[1] === 'L').forEach((p, i) => place(p[0], dL, frac[i]));
+  PS.filter(p => p[1] === 'R').forEach((p, i) => place(p[0], dR, frac[i]));
+  place('para', dL, 1);
+  dome.insertAdjacentHTML('beforeend', `<text x="${m}" y="${bot + 24}" text-anchor="middle" fill="#8d7fc4" font-size="12" font-weight="700">DENKEN</text><text x="${W - m}" y="${bot + 24}" text-anchor="middle" fill="#8d7fc4" font-size="12" font-weight="700">HANDWERK</text>`);
+  // Pfade im Baum
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const Q = {};
+  board.querySelectorAll('.nd').forEach(el => { const r = el.querySelector('.md').getBoundingClientRect(); Q[el.dataset.id] = { x: r.left - b.left + r.width / 2, t: r.top - b.top, b: r.bottom - b.top }; });
+  svg.innerHTML = `<defs><filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>` +
+    Object.values(N).flatMap(n => n.req.map(r => {
+      const a = Q[r], c = Q[n.id]; if (!a || !c) return '';
+      const hot = sel === n.id, both = done.has(r) && done.has(n.id);
+      const col = hot ? (done.has(r) ? '#f0c35a' : '#ff6b6b') : both ? '#f0c35a' : done.has(r) ? '#5ce1e6' : '#2e2a52';
+      const w = hot ? 3.5 : both ? 3 : done.has(r) ? 2.5 : 1.5;
+      const my = (a.t + c.b) / 2;
+      return `<path d="M${a.x},${a.t} C${a.x},${my} ${c.x},${my} ${c.x},${c.b}" fill="none" stroke="${col}" stroke-width="${w}"${both || hot || done.has(r) ? ' filter="url(#gl)"' : ''}${done.has(r) || hot ? '' : ' stroke-dasharray="4 5"'}/>`;
+    })).join('');
+}
+function renderLog() {
+  const el = document.getElementById('log');
+  const chip = (id) => `<span class="${done.has(id) ? 'ok' : 'no'}">${done.has(id) ? '✓ ' : ''}${esc(N[id].t)}</span>`;
+  const note = msg ? `<div class="msg${win ? ' win' : ''}">${esc(msg)}</div>` : '';
+  if (P[sel]) {
+    const p = P[sel], r = rk(sel), next = r < 3 ? r + 1 : 0, reqOk = pNextOk(sel), all = next ? allCk(sel, r) : false;
+    const n = next ? cks(sel, r).filter(Boolean).length : 0;
+    el.innerHTML = `<span class="gl" style="color:var(--vio)">${esc(p.g)}</span><h3 style="color:var(--vio)">${esc(p.t)}</h3><p>${esc(p.d)}</p>` +
+      `<p class="k">Kuppel · ${p.side === 'L' ? 'Denken' : p.side === 'R' ? 'Handwerk' : 'Schlussstein'} · Rang ${ROMAN[r] || '0'} von III</p>` +
+      p.qs.map((qs, i) => i < r
+        ? `<p class="k" style="color:var(--vio)"><b>Rang ${ROMAN[i + 1]} ✓</b> · ${qs.length} von ${qs.length} Fragen · ${qs.filter((_, k) => hasAns(qid(sel, i, k))).length} Karten</p>`
+        : i === r
+        ? `<div class="qbox"><p class="qh"><b>Rang ${ROMAN[i + 1]}</b> · ${PXP[i + 1]} XP · ${n} von ${qs.length} abgehakt</p>${qs.map((q, k) => { const id = qid(sel, r, k), ho = openHint.has(id); return `<div class="q"><label><input type="checkbox" data-q="${k}" ${cks(sel, r)[k] ? 'checked' : ''}><span>${fx(q[0])}</span></label><span class="qb"><button type="button" class="ib${ho ? ' on' : ''}" data-hint="${id}" aria-expanded="${ho}" title="Hinweis">?</button><button type="button" class="ib${hasAns(id) ? ' has' : ''}" data-card="${id}" title="${hasAns(id) ? 'Karteikarte öffnen' : 'Antwort auf Karteikarte schreiben'}">✎</button></span>${ho ? `<p class="hint">${fx(q[1])}</p>` : ''}</div>`; }).join('')}<p class="k" style="margin-top:8px">Freigeschaltet durch</p><div class="chips">${p.reqs[i].map(chip).join('')}</div></div>`
+        : `<p class="k" style="color:#6f6a93"><b>Rang ${ROMAN[i + 1]}</b> · ${qs.length} Fragen · ${PXP[i + 1]} XP</p>`).join('') +
+      `<div class="act">${next ? `<button type="button" id="prUp" ${reqOk && all ? '' : 'disabled'} style="${reqOk && all ? 'background:linear-gradient(180deg,#d7c2ff,#8a66e8);border-color:var(--vio);color:#160d33' : ''}">${!reqOk ? `Rang ${ROMAN[next]} noch versiegelt` : all ? `Rang ${ROMAN[next]} bestätigen` : `Noch ${cks(sel, r).length - n} ${cks(sel, r).length - n === 1 ? 'Frage' : 'Fragen'} offen`}</button>` : `<p class="k" style="color:var(--gold)">Höchster Rang erreicht.</p>`}${r ? `<button type="button" id="prDown" class="off">Rang zurücknehmen</button>` : ''}</div>` + note;
+    return;
+  }
+  const n = N[sel], ok = avail(sel), d = done.has(sel);
+  const k = kids(sel), pk = pkids(sel);
+  el.innerHTML = `<span class="gl">${esc(n.g)}</span><h3>${esc(n.t)}</h3><p>${esc(n.d)}</p>` +
+    `<p class="k">Fundort: ${esc(n.s)} · Ebene: ${esc(n.tier)} · ${n.xp} XP</p>` +
+    (n.req.length ? `<p class="k">Benötigt</p><div class="chips">${n.req.map(chip).join('')}</div>` : `<p class="k">Keine Voraussetzungen. Hier beginnt jede Reise.</p>`) +
+    (k.length ? `<p class="k">Öffnet den Weg zu</p><div class="chips">${k.map(id => `<span>${esc(N[id].t)}</span>`).join('')}</div>` : `<p class="k">Das ist die Spitze des Baums.</p>`) +
+    (pk.length ? `<p class="k">Stärkt in der Kuppel</p><div class="chips">${pk.map(id => `<span style="border-color:#5d4f94;color:#d9c8ff">${esc(P[id].t)}</span>`).join('')}</div>` : '') +
+    `<div class="act"><button type="button" id="learn" class="${d ? 'off' : ''}" ${!ok && !d ? 'disabled' : ''}>${d ? 'Vergessen' : ok ? 'Fähigkeit erlernen' : 'Noch versiegelt'}</button></div>` + note + (AQ[sel] ? `<button type="button" class="aqopen" data-aqopen="${sel}"><b>Verständnisfragen öffnen</b><span>${AQ[sel].length} Fragen · ${AQ[sel].filter((_, k) => hasAns(`a:${sel}:${k}`)).length} mit eigener Antwort</span></button>` : '');
+}
+function aqHtml(id) {
+  const aq = AQ[id] || []; if (!aq.length) return '';
+  const nAns = aq.filter((_, k) => hasAns(`a:${id}:${k}`)).length;
+  return `<div class="qbox aqbox"><p class="qh"><b>Verständnisfragen</b> · ${aq.length} Fragen · ${nAns} mit eigener Antwort</p><p class="k" style="margin:0 0 4px">Freiwillig. <b>?</b> zeigt die Musterantwort, <b>✎</b> öffnet die Karteikarte für deine Antwort.</p>` +
+    aq.map((q, k) => { const qi = `a:${id}:${k}`, ho = openHint.has(qi); return `<div class="q"><span class="qt">${fx(q[0])}</span><span class="qb"><button type="button" class="ib${ho ? ' on' : ''}" data-hint="${qi}" aria-expanded="${ho}" title="Musterantwort">?</button><button type="button" class="ib${hasAns(qi) ? ' has' : ''}" data-card="${qi}" title="Karteikarte">✎</button></span>${ho ? `<p class="hint">${fx(q[1])}</p>` : ''}</div>`; }).join('') +
+    `<button type="button" class="cb aqrev" data-revnode="${id}">Diese ${aq.length} Fragen prüfen</button></div>`;
+}
+function levelMsg(before, parts) { const after = lvlOf(xpOf()); if (after > before) { parts.push(`Level ${after} erreicht: ${rankOf(after)}!`); win = true; } }
+function learn(id) {
+  msg = ''; win = false;
+  if (done.has(id)) {
+    const dep = dependents(id);
+    done.delete(id); dep.forEach(x => done.delete(x));
+    const lost = settle();
+    msg = 'Vergessen.' + (dep.size ? ` Mit verloren: ${[...dep].map(x => N[x].t).join(', ')}.` : '') + (lost.length ? ` Kuppel: ${lost.join(', ')}.` : '');
+  } else if (avail(id)) {
+    const before = lvlOf(xpOf());
+    done.add(id); popId = id;
+    const parts = [`+${N[id].xp} XP`];
+    levelMsg(before, parts);
+    if (N[id].ms) { parts.push(`Meilenstein „${N[id].t}“ gemeistert!`); win = true; }
+    if (id === 'm3p') parts.push('Die Krone gehört dir. ★');
+    const neu = kids(id).filter(x => !done.has(x) && avail(x));
+    if (neu.length) parts.push(`Neuer Pfad offen: ${neu.map(x => N[x].t).join(', ')}.`);
+    const pn = PS.filter(p => pNextOk(p[0]) && p[5][rk(p[0])].includes(id)).map(p => p[2]);
+    if (pn.length) parts.push(`In der Kuppel bereit: ${pn.join(', ')}.`);
+    msg = parts.join(' ');
+  }
+  save(); render();
+}
+function pUp(id) {
+  if (!pNextOk(id) || !allCk(id, rk(id))) return;
+  msg = ''; win = false;
+  const before = lvlOf(xpOf());
+  pr[id] = rk(id) + 1; popId = id;
+  const parts = [`${P[id].t}: Rang ${ROMAN[rk(id)]}. +${PXP[rk(id)]} XP`];
+  levelMsg(before, parts);
+  const sideFull = (s) => PS.filter(p => p[1] === s).every(p => rk(p[0]) === 3);
+  if (rk(id) === 3 && P[id].side !== 'K' && sideFull(P[id].side)) { parts.push(`Die Seite „${P[id].side === 'L' ? 'Denken' : 'Handwerk'}“ der Kuppel ist vollständig!`); win = true; }
+  if (sideFull('L') && sideFull('R') && rk('para') === 3) { parts.push('Die Kuppel leuchtet golden. ★'); win = true; }
+  msg = parts.join(' ');
+  save(); render();
+}
+board.addEventListener('click', (e) => {
+  const pb = e.target.closest('.pn');
+  if (pb) { const id = pb.dataset.p; if (sel === id && pNextOk(id) && allCk(id, rk(id))) { pUp(id); return; } sel = id; msg = ''; win = false; render(); return; }
+  const b = e.target.closest('.nd'); if (!b) return;
+  const id = b.dataset.id;
+  if (sel === id && !done.has(id) && avail(id)) { learn(id); return; }
+  sel = id; msg = ''; win = false; render();
+});
+document.getElementById('log').addEventListener('change', (e) => {
+  const c = e.target.closest('input[data-q]'); if (!c || !P[sel]) return;
+  const r = rk(sel); ck[sel] = ck[sel] || {}; const a = cks(sel, r); a[+c.dataset.q] = c.checked; ck[sel][r] = a;
+  msg = ''; win = false; save(); renderLog();
+});
+document.getElementById('log').addEventListener('click', (e) => {
+  const hb = e.target.closest('[data-hint]');
+  if (hb) { const h = hb.dataset.hint; openHint.has(h) ? openHint.delete(h) : openHint.add(h); renderLog(); return; }
+  const cb = e.target.closest('[data-card]');
+  if (cb) { openCard({ mode: 'edit', q: cb.dataset.card }); return; }
+  const rn = e.target.closest('[data-revnode]');
+  if (rn) { startReview('node:' + rn.dataset.revnode); return; }
+  const ao = e.target.closest('[data-aqopen]');
+  if (ao) { openLayer(ao.dataset.aqopen); return; }
+  if (e.target.closest('#learn')) learn(sel);
+  if (e.target.closest('#prUp')) pUp(sel);
+  if (e.target.closest('#prDown') && rk(sel) > 0) { pr[sel] = rk(sel) - 1; msg = `${P[sel].t}: zurück auf Rang ${ROMAN[rk(sel)] || '0'}.`; win = false; save(); render(); }
+});
+const resetBtn = document.getElementById('reset');
+let armed = false;
+resetBtn.addEventListener('click', () => {
+  if (!done.size && !Object.values(pr).some(Boolean)) return;
+  if (armed) { done.clear(); pr = {}; ck = {}; ans = {}; updRevBtns(); sel = 'var'; msg = 'Alles vergessen. Die Reise beginnt von vorn.'; win = false; armed = false; resetBtn.textContent = 'Alles vergessen'; save(); render(); return; }
+  armed = true; resetBtn.textContent = 'Wirklich? Noch einmal klicken';
+  setTimeout(() => { armed = false; resetBtn.textContent = 'Alles vergessen'; }, 4000);
+});
+
+// ---- Ebene mit Verständnisfragen
+const ovL = document.getElementById('ovL'), layerEl = document.getElementById('layer');
+let layerId = null, layerFocus = null;
+function openLayer(id) { layerFocus = document.activeElement; layerId = id; ovL.hidden = false; renderLayer(); const b = layerEl.querySelector('.cx'); if (b) b.focus(); }
+function closeLayer() { ovL.hidden = true; layerId = null; renderLog(); const b = document.querySelector('[data-aqopen]'); if (b) b.focus(); else if (layerFocus && layerFocus.isConnected) layerFocus.focus(); }
+function renderLayer() {
+  if (!layerId) return;
+  const n = N[layerId];
+  layerEl.innerHTML = `<div class="lh"><span class="gl">${esc(n.g)}</span><div><p class="ck">Verständnisfragen</p><h3 id="layerT">${esc(n.t)}</h3></div></div>${aqHtml(layerId)}<button type="button" class="cx" data-lclose aria-label="Schließen">×</button>`;
+}
+layerEl.addEventListener('click', (e) => {
+  if (e.target.closest('[data-lclose]')) { closeLayer(); return; }
+  const hb = e.target.closest('[data-hint]');
+  if (hb) { const h = hb.dataset.hint; openHint.has(h) ? openHint.delete(h) : openHint.add(h); renderLayer(); const nb = layerEl.querySelector(`[data-hint="${h}"]`); if (nb) nb.focus(); return; }
+  const cb = e.target.closest('[data-card]');
+  if (cb) { openCard({ mode: 'edit', q: cb.dataset.card }); return; }
+  const rn = e.target.closest('[data-revnode]');
+  if (rn) { startReview('node:' + rn.dataset.revnode); return; }
+});
+ovL.addEventListener('click', (e) => { if (e.target === ovL) closeLayer(); });
+
+// ---- Karteikarten
+const ov = document.getElementById('ov'), cardEl = document.getElementById('card');
+let cs = null, lastFocus = null;
+const BOX = ["", "neu", "geübt", "sitzt"];
+const boxOf = (q) => (ans[q] || {}).box || 1;
+const xBtn = `<button type="button" class="cx" data-close aria-label="Schließen">×</button>`;
+function siblings(q) { const o = qOf(q); return o.kind === 'a' ? AQ[o.id].map((_, k) => `a:${o.id}:${k}`) : P[o.id].qs[o.r].map((_, k) => qid(o.id, o.r, k)); }
+function deckFor(scope) {
+  if (scope && scope.startsWith('node:')) { const id = scope.slice(5); return AQ[id].map((_, k) => `a:${id}:${k}`); }
+  const tree = Object.keys(AQ).filter(id => done.has(id)).flatMap(id => AQ[id].map((_, k) => `a:${id}:${k}`));
+  const more = Object.keys(ans).filter(q => q.startsWith('a:') && hasAns(q) && !tree.includes(q));
+  const dome = Object.keys(ans).filter(q => !q.startsWith('a:') && hasAns(q));
+  if (scope === 'tree') return [...tree, ...more];
+  if (scope === 'dome') return dome;
+  return [...tree, ...more, ...dome];
+}
+function updRevBtns() { const n = deckFor('all').length; document.querySelectorAll('.revbtn').forEach(b => { b.textContent = n ? `Karteikarten prüfen · ${n}` : 'Karteikarten prüfen'; }); }
+function openCard(state) { if (ov.hidden) lastFocus = document.activeElement; cs = state; ov.hidden = false; renderCard(); focusCard(); }
+function focusCard() { const t = cardEl.querySelector('textarea, .cb-main:not([disabled])'); if (t) t.focus(); }
+function closeCard() { ov.hidden = true; cs = null; renderLog(); if (layerId) renderLayer(); updRevBtns(); if (lastFocus && lastFocus.isConnected) lastFocus.focus(); else { const b = layerId ? layerEl.querySelector('.cx') : null; if (b) b.focus(); } }
+function renderCard() {
+  if (!cs) return;
+  if (cs.mode === 'edit') {
+    const o = qOf(cs.q), sib = siblings(cs.q), i = sib.indexOf(cs.q), a = (ans[cs.q] || {}).a || '';
+    const where = o.kind === 'a' ? `${esc(o.title)} · Verständnisfrage ${i + 1} von ${sib.length}` : `${esc(o.title)} · Rang ${ROMAN[o.r + 1]} · Frage ${i + 1} von ${sib.length}`;
+    cardEl.innerHTML = `<p class="ck">${where}</p><h3 id="cardT">${fx(o.q)}</h3>
+      <details class="ch"${cs.hint ? ' open' : ''}><summary>${o.kind === 'a' ? 'Musterantwort anzeigen' : 'Hinweis anzeigen'}</summary><p>${fx(o.h)}</p></details>
+      <label class="cl" for="cardA">Deine Antwort, in eigenen Worten</label>
+      <textarea id="cardA" rows="6" placeholder="Was würdest du jemandem antworten, der dich das fragt? Gern mit kleinem Code-Beispiel.">${esc(a)}</textarea>
+      <p class="cs" id="cardS">${hasAns(cs.q) ? `Gespeichert · Kasten: ${BOX[boxOf(cs.q)]}` : 'Noch keine Antwort gespeichert.'}</p>
+      <div class="cbar"><button type="button" class="cb" data-nav="-1" ${i ? '' : 'disabled'}>‹ Vorige</button><button type="button" class="cb cb-main" data-save>Speichern</button><button type="button" class="cb" data-nav="1" ${i < sib.length - 1 ? '' : 'disabled'}>Nächste ›</button></div>${xBtn}`;
+    return;
+  }
+  if (cs.mode === 'pick') {
+    const t = deckFor('tree').length, d = deckFor('dome').length;
+    const opt = (sc, label, n, txt) => `<button type="button" class="pick" data-scope="${sc}" ${n ? '' : 'disabled'}><b>${label} · ${n}</b><span>${txt}</span></button>`;
+    cardEl.innerHTML = `<p class="ck">Karteikarten prüfen</p><h3 id="cardT">Was möchtest du üben?</h3>
+      <div class="picks">${opt('tree', 'Baum', t, 'Verständnisfragen aller erlernten Knoten, verglichen mit der Musterantwort')}${opt('dome', 'Kuppel', d, 'Deine eigenen Antworten zu den Selbstprüfungsfragen')}${opt('all', 'Alles', t + d, 'Beides gemischt, unsichere Karten zuerst')}</div>
+      ${t + d ? '' : `<p class="cs">Erlerne Knoten im Baum, dann erscheinen hier ihre Verständnisfragen. In der Kuppel wird jede Antwort, die du über ✎ speicherst, zur Karte.</p>`}${xBtn}`;
+    return;
+  }
+  const d = cs.deck;
+  if (cs.i >= d.length) {
+    cardEl.innerHTML = `<p class="ck">Runde beendet</p><h3 id="cardT">${cs.ok} von ${d.length} gewusst</h3><p>${cs.ok === d.length ? 'Alles gewusst. Stark!' : 'Die Karten mit „Nochmal“ kommen in der nächsten Runde zuerst dran.'}</p>
+      <div class="cbar"><button type="button" class="cb" data-close>Schließen</button><button type="button" class="cb cb-main" data-again>Neue Runde</button></div>${xBtn}`;
+    return;
+  }
+  const q = d[cs.i], o = qOf(q), mine = (ans[q] || {}).a || '';
+  cardEl.innerHTML = `<p class="ck">Prüfen · Karte ${cs.i + 1} von ${d.length} · ${esc(o.title)} · Kasten: ${BOX[boxOf(q)]}</p>
+    <div class="prog"><span style="width:${cs.i / d.length * 100}%"></span></div>
+    <h3 id="cardT">${fx(o.q)}</h3>
+    ${cs.show ? `<div class="rv">${mine.trim() ? `<p class="cl">Deine gespeicherte Antwort</p><div class="mine">${esc(mine)}</div>` : (cs.try ? `<p class="cl">Deine Antwort eben</p><div class="mine">${esc(cs.try)}</div>` : '')}<p class="cl">${o.kind === 'a' ? 'Musterantwort' : 'Hinweis'}</p><p class="hn">${fx(o.h)}</p></div>
+      <p class="cs">Hast du es gewusst?</p><div class="cbar"><button type="button" class="cb" data-grade="0">Nochmal</button><button type="button" class="cb cb-main" data-grade="1">Gewusst</button></div>`
+    : `<label class="cl" for="cardTry">Erst aus dem Kopf beantworten${o.kind === 'a' ? '' : ' (wird nicht gespeichert)'}</label><textarea id="cardTry" rows="4" placeholder="Deine Antwort …"></textarea>
+      <div class="cbar"><button type="button" class="cb cb-main" data-reveal>Aufdecken</button></div>`}${xBtn}`;
+}
+function startReview(scope) {
+  if (!scope) { openCard({ mode: 'pick' }); return; }
+  const keys = deckFor(scope);
+  for (let i = keys.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [keys[i], keys[k]] = [keys[k], keys[i]]; }
+  keys.sort((x, y) => boxOf(x) - boxOf(y));
+  const st = { mode: 'review', deck: keys, i: 0, show: false, ok: 0, scope, try: '' };
+  if (ov.hidden) openCard(st); else { cs = st; renderCard(); focusCard(); }
+}
+function saveCard() {
+  const v = document.getElementById('cardA').value;
+  if (v.trim()) ans[cs.q] = { a: v, box: boxOf(cs.q) }; else if (ans[cs.q]) ans[cs.q].a = '';
+  save(); const s = document.getElementById('cardS'); if (s) s.textContent = v.trim() ? `Gespeichert · Kasten: ${BOX[boxOf(cs.q)]}` : 'Antwort gelöscht.';
+  updRevBtns();
+}
+const dirty = () => { const t = document.getElementById('cardA'); return t && t.value !== ((ans[cs.q] || {}).a || ''); };
+cardEl.addEventListener('click', (e) => {
+  if (e.target.closest('[data-close]')) { if (cs && cs.mode === 'edit' && dirty()) saveCard(); closeCard(); return; }
+  if (e.target.closest('[data-save]')) { saveCard(); return; }
+  const sc = e.target.closest('[data-scope]'); if (sc) { startReview(sc.dataset.scope); return; }
+  const nv = e.target.closest('[data-nav]');
+  if (nv) { if (dirty()) saveCard(); const sib = siblings(cs.q); cs.q = sib[sib.indexOf(cs.q) + +nv.dataset.nav]; cs.hint = false; renderCard(); document.getElementById('cardA').focus(); return; }
+  if (e.target.closest('[data-reveal]')) { const t = document.getElementById('cardTry'); cs.try = t ? t.value.trim() : ''; cs.show = true; renderCard(); const g = cardEl.querySelector('[data-grade="1"]'); if (g) g.focus(); return; }
+  const gr = e.target.closest('[data-grade]');
+  if (gr) { const q = cs.deck[cs.i]; ans[q] = ans[q] || { a: '', box: 1 }; if (gr.dataset.grade === '1') { ans[q].box = Math.min(3, boxOf(q) + 1); cs.ok++; } else ans[q].box = 1; save(); cs.i++; cs.show = false; cs.try = ''; renderCard(); focusCard(); return; }
+  if (e.target.closest('[data-again]')) { startReview(cs.scope); return; }
+});
+cardEl.addEventListener('toggle', (e) => { if (cs && e.target.classList && e.target.classList.contains('ch')) cs.hint = e.target.open; }, true);
+ov.addEventListener('click', (e) => { if (e.target === ov) cardEl.querySelector('[data-close]').click(); });
+document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (!ov.hidden) cardEl.querySelector('[data-close]').click(); else if (!ovL.hidden) closeLayer(); });
+document.querySelectorAll('.revbtn').forEach(b => b.addEventListener('click', () => startReview()));
+let lastW = 0;
+const ro = new ResizeObserver(() => { const w = board.clientWidth; if ((w < 760) !== (lastW < 760) && lastW) { lastW = w; render(); } else { lastW = w; draw(); } });
+ro.observe(board);
+settle();
+render();
+updRevBtns();
+}
+</script>
+</body>
+</html>
