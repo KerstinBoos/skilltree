@@ -1,33 +1,32 @@
 # whynachten
-Ein interaktiver Code-Vergleich, der die wachsende Komplexität von Python-Konzepten an einem Weihnachtsbaum in drei Fassungen veranschaulicht.
+Interaktiver Python-Skilltree im Rollenspiel-Stil: Grundlagen bis Klassen, Kuppel aus passiven Skills, 233 Verständnis- und Selbstprüfungsfragen mit Karteikarten.
 
 <br>
 
-# 🎄 Whynachten
+# 🌳 Python-Skilltree
 
-Whynachten ist ein interaktiver Code-Vergleich, der die wachsende Komplexität von Python-Konzepten veranschaulicht. Ein Grundprogramm wird Schritt für Schritt erweitert, von prozedural über Funktionen bis zur Klasse, mit markierten Unterschieden und Erklärungen.
+Ein interaktiver Skilltree im Rollenspiel-Stil zum Python-Lernen.
 
-Die Seite soll die neuen Möglichkeiten komplexerer Konzepte zeigen, aber auch, dass nicht jede Programmidee eine eigene Klasse oder Funktion braucht. Sie hebt Ähnlichkeiten und gleichbleibende Code-Konzepte hervor und erklärt einzelne Programmteile.
+**👉 [Zum Skilltree](https://deinname.github.io/skilltree/)**
 
-## Die Stufen
+## Was steckt drin?
 
-| Stufe | Ansatz | Was neu dazukommt |
-|---|---|---|
-| 1 | Prozedural | Der Code läuft von oben nach unten |
-| 2 | Funktionen | Wiederverwendbare Bausteine mit Namen, Parametern und `return` |
-| 3 | Klasse | Ein Objekt, das sich seinen Zustand merkt |
-| 3+ | Erweiterte Klasse (zuschaltbar) | Validierung, `__repr__` und Vererbung |
+| Bereich | Inhalt |
+|---|---|
+| **Baum** | 27 Fähigkeiten von Variablen bis Vererbung, freigeschaltet über Abhängigkeiten |
+| **Meilensteine** | 4 Stufen: prozedural, Funktionen, Klasse, erweiterte Klasse |
+| **Kuppel** | 9 passive Skills wie Zerlegen, Abstraktion und Debugging, mit Rängen I bis III |
+| **Fragen** | 152 Verständnisfragen mit Musterantwort und 81 Selbstprüfungsfragen |
+| **Karteikarten** | Eigene Antworten speichern und im Prüfmodus abfragen |
 
-## So benutzt du die Seite
+Der Fortschritt wird nur im eigenen Browser gespeichert.
 
-- Die Stufen stehen nebeneinander. Farben zeigen, was gleich bleibt, was sich verändert und was neu ist.
-- Ein Klick auf eine Zeile oder ein Konzept zeigt, wo es in allen Stufen steckt und warum es sich verändert.
-- Jeder Codeblock hat einen Kopier-Button, damit du den Code selbst ausprobieren und manipulieren kannst.
+## Entstehung
 
-## Ganz ohne Druck
-
-Niemand muss das alles nach zwei Wochen können. Die Seite ist zum Stöbern gedacht, und jede Stufe darf ihre Zeit brauchen.
+Entstanden während meiner Weiterbildung „IT-Fachkraft für Software Engineering & AI“
+als Begleitprojekt zu [Whynachten](https://deinname.github.io/whynachten/).
 
 ## KI-Transparenz
 
-Diese Seite, die Analyse und die Erweiterung der Klasse wurden mit Claude erstellt auf Grundlage eines Weihnachsbaums, mit dem ich nach unserer Dreiecksübung herumexperimentiert und über die Themen hinweg weiter ausgebaut habe. Die Grafische Umsetzung und der erste Ausbau habe ich Claude überlassen.
+Diese Seite, ihre Struktur und die Fragen wurden mit Claude (KI) erstellt.
+Idee, Konzept und Gestaltungswünsche stammen von mir.
