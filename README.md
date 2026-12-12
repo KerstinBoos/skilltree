@@ -7,7 +7,7 @@ Interaktiver Python-Skilltree im Rollenspiel-Stil: Grundlagen bis Klassen, Kuppe
 
 Ein interaktiver Skilltree im Rollenspiel-Stil zum Python-Lernen.
 
-**👉 [Zum Skilltree](https://deinname.github.io/skilltree/)**
+**👉 [Zum Skilltree](https://KerstinBoos.github.io/skilltree/)**
 
 ## Was steckt drin?
 
