@@ -1,4 +1,4 @@
-# whynachten
+# Python als Hack n' Slay Skilltree zum Freischalten
 Interaktiver Python-Skilltree im Rollenspiel-Stil: Grundlagen bis Klassen, Kuppel aus passiven Skills, 233 Verständnis- und Selbstprüfungsfragen mit Karteikarten.
 
 <br>
